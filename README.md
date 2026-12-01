@@ -69,7 +69,7 @@ One-time setup in the Cloudflare dashboard:
    - Framework preset: `None`
    - Build command: *(empty)*
    - Build output directory: `/`
-3. **Save and Deploy**. Check that `https://<project>.pages.dev/trenul-lui-bubu/` opens the game
+3. **Save and Deploy**. Check that `https://<project>.pages.dev/tren/` opens the game
    (Cloudflare must download the submodules; if the folder is empty, the games have to be published
    by a GitHub Action with `wrangler pages deploy` instead).
 4. **Custom domains → Set up a custom domain** (the subdomain of the site, e.g. `<subdomain>.<domain>`).

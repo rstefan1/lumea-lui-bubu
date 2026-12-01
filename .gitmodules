@@ -1,8 +1,8 @@
-[submodule "trenul-lui-bubu"]
-	path = trenul-lui-bubu
-	url = https://github.com/rstefan1/trenul-lui-bubu.git
+[submodule "tren"]
+	path = tren
+	url = https://github.com/rstefan1/bubu-in-tren.git
 	branch = master
-[submodule "scrisorile-lui-bubu"]
-	path = scrisorile-lui-bubu
-	url = https://github.com/rstefan1/scrisorile-lui-bubu.git
+[submodule "scrie"]
+	path = scrie
+	url = https://github.com/rstefan1/scrie-i-lui-bubu.git
 	branch = master

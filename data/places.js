@@ -11,7 +11,7 @@
                     "house"        a simple house, for any other game (shows "icon" and "sign")
      title        (required) name shown big under the building
      description  (optional) one short line under the name
-     url          address of the game: its folder in this repository (e.g. "trenul-lui-bubu/")
+     url          address of the game: its folder in this repository (e.g. "tren/")
                   or a full address ("https://..."); without url the building shows "În curând"
      color        (optional) "red", "blue", "green", "yellow", "orange", "pink", "teal", "purple"
      sign         (optional) the word on the board of the building (default: GARA, CALENDAR, CABANA, POȘTA, PĂDUREA)
@@ -23,7 +23,7 @@ window.PLACES = [
     type: "station",
     title: "Trenul lui Bubu",
     description: "Călătorește cu trenul împreună cu Bubu",
-    url: "trenul-lui-bubu/",
+    url: "tren/",
     color: "red",
     badge: "Nou!"
   },
@@ -31,7 +31,7 @@ window.PLACES = [
     type: "post-office",
     title: "Scrisori pentru Bubu",
     description: "Scrie-i o scrisoare lui Bubu",
-    url: "scrisorile-lui-bubu/",
+    url: "scrie/",
     color: "blue",
     badge: "Nou!"
   }
