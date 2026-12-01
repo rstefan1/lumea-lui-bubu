@@ -11,7 +11,7 @@
                     "house"        a simple house, for any other game (shows "icon" and "sign")
      title        (required) name shown big under the building
      description  (optional) one short line under the name
-     url          address of the game: its folder in this repository (e.g. "tren/")
+     url          address of the game: its folder in this repository (e.g. "train/")
                   or a full address ("https://..."); without url the building shows "În curând"
      color        (optional) "red", "blue", "green", "yellow", "orange", "pink", "teal", "purple"
      sign         (optional) the word on the board of the building (default: GARA, CALENDAR, CABANA, POȘTA, PĂDUREA)
@@ -22,14 +22,14 @@ window.PLACES = [
   {
     type: "station",
     title: "Bubu în tren",
-    url: "tren/",
+    url: "train/",
     color: "red",
     badge: "Nou!"
   },
   {
     type: "post-office",
     title: "Scrie-i lui Bubu!",
-    url: "scrie/",
+    url: "letters/",
     color: "blue",
     badge: "Nou!"
   }
