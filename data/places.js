@@ -22,7 +22,6 @@ window.PLACES = [
   {
     type: "station",
     title: "Bubu în tren",
-    description: "Călătorește cu trenul împreună cu Bubu",
     url: "tren/",
     color: "red",
     badge: "Nou!"
@@ -30,7 +29,6 @@ window.PLACES = [
   {
     type: "post-office",
     title: "Scrie-i lui Bubu!",
-    description: "Scrie-i o scrisoare lui Bubu",
     url: "scrie/",
     color: "blue",
     badge: "Nou!"
