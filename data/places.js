@@ -21,7 +21,7 @@
 window.PLACES = [
   {
     type: "station",
-    title: "Trenul lui Bubu",
+    title: "Bubu în tren",
     description: "Călătorește cu trenul împreună cu Bubu",
     url: "tren/",
     color: "red",
@@ -29,7 +29,7 @@ window.PLACES = [
   },
   {
     type: "post-office",
-    title: "Scrisori pentru Bubu",
+    title: "Scrie-i lui Bubu!",
     description: "Scrie-i o scrisoare lui Bubu",
     url: "scrie/",
     color: "blue",
