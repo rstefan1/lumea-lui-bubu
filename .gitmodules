@@ -2,7 +2,3 @@
 	path = train
 	url = https://github.com/rstefan1/bubu-train.git
 	branch = master
-[submodule "letters"]
-	path = letters
-	url = https://github.com/rstefan1/bubu-letters.git
-	branch = master

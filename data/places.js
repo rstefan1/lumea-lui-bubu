@@ -25,12 +25,5 @@ window.PLACES = [
     url: "train/",
     color: "red",
     badge: "Nou!"
-  },
-  {
-    type: "post-office",
-    title: "Scrie-i lui Bubu!",
-    url: "letters/",
-    color: "blue",
-    badge: "Nou!"
   }
 ];
