@@ -167,8 +167,9 @@ a.place .place__btn::after {
 .place--soon .place__svg { filter: saturate(0.6); opacity: 0.88; }
 .place--soon .place__info { filter: saturate(0.55); opacity: 0.9; }
 .place--soon .place__title { color: #4a4860; }
-.place__title {
-  font-family: "Baloo 2", "Atkinson Hyperlegible", sans-serif; font-weight: 600;
+.place__title {   /* Fredoka: round and soft letters, as on the title of "Bubu în tren" */
+  font-family: "Fredoka", "Baloo 2", "Atkinson Hyperlegible", sans-serif; font-weight: 600;
+  letter-spacing: 0.3px;
   font-size: 1.65rem; line-height: 1.1; color: var(--ink);
 }
 .place__desc { margin-top: 4px; font-size: 1.05rem; color: var(--muted); max-width: 30ch; }
