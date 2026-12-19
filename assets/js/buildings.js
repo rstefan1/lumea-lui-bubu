@@ -238,7 +238,55 @@
       boardText(193, 195, 10, p.sign || "PĂDUREA") + S.line([[162, 186], [224, 186]], 3) + S.bow(166, 188, 0.7);
   }
 
-  var DRAW = { station: station, advent: advent, cabin: cabin, "post-office": postOffice, house: house, forest: forest };
+  /* ---------- The toy workshop: toys in the big window and in a crate, a striped awning over it, a fir tree beside it ----------
+     All the year it is just the workshop of the village; in December the snow, the lights and the ornaments
+     of the modes make it the workshop of Santa Claus. */
+  function workshop(p) {
+    var planks = "";
+    for (var x = 74; x < 238; x += 12) { planks += '<path d="M' + x + ' 136 V232" class="b-log-line"/>'; }
+    // the awning: stripes of the color of the building and white, with a wavy edge
+    var stripes = "", edge = "M72 176";
+    for (var i = 0; i < 8; i++) {
+      var sx = 72 + i * 11;
+      stripes += '<rect x="' + sx + '" y="166" width="11" height="10" class="' + (i % 2 ? "b-paper" : "b-main") + '"/>';
+      edge += " Q" + (sx + 5.5) + " 183 " + (sx + 11) + " 176";
+    }
+    return bush(36, 232, 14) +
+      // smoke from the chimney (stands still)
+      '<circle cx="205" cy="62" r="6" class="b-steam"/><circle cx="213" cy="49" r="8" class="b-steam"/><circle cx="226" cy="36" r="10" class="b-steam"/>' +
+      '<rect x="196" y="70" width="16" height="36" class="b-chimney"/><rect x="193" y="68" width="22" height="6" class="b-chimney"/>' + S.line([[193, 68], [215, 68]], 3) +
+      // wooden walls, roof, a round window in the gable
+      '<rect x="62" y="136" width="176" height="96" class="b-logs"/>' + planks +
+      '<path d="M44 136 L150 60 L256 136 Z" class="b-dark"/>' +
+      '<rect x="44" y="132" width="212" height="6" class="b-roof-edge"/>' +
+      S.line([[44, 136], [150, 60], [256, 136]], 8) + S.lights([[48, 137], [150, 64], [252, 137]]) +
+      '<circle cx="150" cy="106" r="13" class="b-window-warm b-frame-wood"/><path d="M150 93 V119 M137 106 H163" class="b-window-bars"/>' +
+      '<rect x="102" y="143" width="96" height="17" rx="4" class="b-board"/>' +
+      boardText(150, 151.5, 10.5, p.sign || "ATELIERUL") + S.line([[102, 143], [198, 143]], 3) + S.bow(106, 145, 0.7) +
+      // the big window with the toys: a teddy bear, a little train, a ball
+      '<rect x="78" y="176" width="76" height="40" class="b-window-warm"/>' +
+      '<circle cx="89" cy="190" r="2.6" class="b-teddy"/><circle cx="99" cy="190" r="2.6" class="b-teddy"/>' +
+      '<ellipse cx="94" cy="207" rx="7" ry="8" class="b-teddy"/><circle cx="94" cy="195" r="6" class="b-teddy"/>' +
+      '<ellipse cx="94" cy="197" rx="2.8" ry="2.2" class="b-teddy-light"/><ellipse cx="94" cy="208" rx="3.6" ry="4.4" class="b-teddy-light"/>' +
+      '<rect x="108" y="204" width="13" height="9" rx="1.5" class="b-toy-red"/>' +
+      '<rect x="122" y="200" width="14" height="13" rx="1.5" class="b-dark"/><rect x="131" y="195" width="4" height="6" class="b-ink"/>' +
+      '<rect x="124" y="202" width="6" height="5" class="b-glass-light"/>' +
+      '<circle cx="112" cy="214" r="2.4" class="b-ink"/><circle cx="118" cy="214" r="2.4" class="b-ink"/>' +
+      '<circle cx="126" cy="214" r="2.4" class="b-ink"/><circle cx="133" cy="214" r="2.4" class="b-ink"/>' +
+      '<circle cx="145" cy="210" r="5" class="b-gold"/><path d="M140 210 H150" class="b-ball-stripe"/>' +
+      '<rect x="74" y="215" width="84" height="6" class="b-main"/>' + S.line([[74, 215], [158, 215]], 3) +
+      stripes + '<path d="' + edge + ' Z" class="b-main"/>' + S.line([[70, 166], [160, 166]], 4) +
+      // the door and a small window
+      '<rect x="174" y="170" width="30" height="62" rx="3" class="b-door-wood"/><circle cx="198" cy="203" r="2" class="b-gold"/>' +
+      '<rect x="212" y="176" width="20" height="24" class="b-window-warm"/><path d="M222 176 V200 M212 188 H232" class="b-window-bars"/>' +
+      // a wooden crate of toys by the wall, and the fir tree
+      '<circle cx="245" cy="208" r="6" class="b-toy-red"/><circle cx="256" cy="207" r="5.5" class="b-toy-blue"/>' +
+      '<rect x="236" y="210" width="28" height="22" class="b-crate"/><path d="M236 217 H264 M236 225 H264" class="b-crate-line"/>' +
+      S.line([[236, 210], [264, 210]], 3) +
+      pine(292, 232, 92);
+  }
+
+  var DRAW = { station: station, advent: advent, cabin: cabin, "post-office": postOffice, house: house, forest: forest, workshop: workshop };
 
   function card(p, index) {
     var color = COLORS.indexOf(p.color) >= 0 ? p.color : "red";

@@ -77,6 +77,13 @@
 .place .b-hay-pole { stroke: #7a4a22; stroke-width: 3; stroke-linecap: round; }
 .place .b-path { fill: #d8bb8a; }
 .place .b-tracks { fill: #6b4a2e; opacity: 0.55; }
+.place .b-teddy { fill: #b5763f; }
+.place .b-teddy-light { fill: #e8c08e; }
+.place .b-toy-red { fill: #d9302b; }
+.place .b-toy-blue { fill: #3b7fc4; }
+.place .b-ball-stripe { stroke: #fffaf0; stroke-width: 2; fill: none; }
+.place .b-crate { fill: #c99a5b; stroke: #7a4a22; stroke-width: 2; }
+.place .b-crate-line { stroke: #7a4a22; stroke-width: 1.6; }
 
 /* ---------- The card ---------- */
 .place {
