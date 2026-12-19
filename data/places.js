@@ -26,5 +26,12 @@ window.PLACES = [
     url: "train/",
     color: "red",
     badge: "Nou!"
+  },
+  {
+    type: "workshop",
+    title: "Crăciunul lui Bubu",
+    url: "christmas/",
+    color: "green",
+    badge: "Nou!"
   }
 ];
