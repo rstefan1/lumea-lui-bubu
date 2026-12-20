@@ -15,7 +15,7 @@
      url          address of the game: its folder in this repository (e.g. "train/")
                   or a full address ("https://..."); without url the building shows "În curând"
      color        (optional) "red", "blue", "green", "yellow", "orange", "pink", "teal", "purple"
-     sign         (optional) the word on the board of the building (default: GARA, CALENDAR, CABANA, POȘTA, PĂDUREA, ATELIERUL)
+     sign         (optional) the word on the board of the building (default: GARA, CALENDAR, CABANA, POȘTA, PĂDUREA, ATELIERUL DE JUCĂRII)
      icon         (optional, only for "house") an emoji in the round window, e.g. "🎨"
      badge        (optional) a small ribbon on the building, e.g. "Nou!"
    ===================================================================== */

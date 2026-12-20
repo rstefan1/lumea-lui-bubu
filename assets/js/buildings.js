@@ -261,8 +261,8 @@
       '<rect x="44" y="132" width="212" height="6" class="b-roof-edge"/>' +
       S.line([[44, 136], [150, 60], [256, 136]], 8) + S.lights([[48, 137], [150, 64], [252, 137]]) +
       '<circle cx="150" cy="106" r="13" class="b-window-warm b-frame-wood"/><path d="M150 93 V119 M137 106 H163" class="b-window-bars"/>' +
-      '<rect x="102" y="143" width="96" height="17" rx="4" class="b-board"/>' +
-      boardText(150, 151.5, 10.5, p.sign || "ATELIERUL") + S.line([[102, 143], [198, 143]], 3) + S.bow(106, 145, 0.7) +
+      '<rect x="72" y="143" width="156" height="17" rx="4" class="b-board"/>' +
+      boardText(150, 151.5, 9.5, p.sign || "ATELIERUL DE JUCĂRII") + S.line([[72, 143], [228, 143]], 3) + S.bow(76, 145, 0.7) +
       // the big window with the toys: a teddy bear, a little train, a ball
       '<rect x="78" y="176" width="76" height="40" class="b-window-warm"/>' +
       '<circle cx="89" cy="190" r="2.6" class="b-teddy"/><circle cx="99" cy="190" r="2.6" class="b-teddy"/>' +
