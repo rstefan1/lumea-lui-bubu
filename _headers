@@ -1,4 +1,4 @@
-# Cloudflare Pages: headers added to the files of the site (this file itself is not published).
+# Headers added to the files of the site.
 
 # Every file: small security settings that do not change how the site works.
 /*
@@ -13,9 +13,3 @@
   Cache-Control: public, max-age=604800
 /favicon.ico
   Cache-Control: public, max-age=604800
-
-# The copy of the site at *.pages.dev must not appear in search engines (only the custom domain).
-https://:project.pages.dev/*
-  X-Robots-Tag: noindex
-https://:version.:project.pages.dev/*
-  X-Robots-Tag: noindex

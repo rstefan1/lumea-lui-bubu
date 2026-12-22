@@ -20,7 +20,7 @@ assets/js/modes.js      turns on the chosen mode, lets the snowflakes fall
 assets/css/             village.css, buildings.css
 assets/img/landscape.svg  the landscape at the top (drawn by tools/draw-landscape.py)
 modes/                  the modes of the village, named after the months (see modes/README.md)
-_headers, robots.txt    settings for the web server and search engines
+robots.txt              settings for search engines
 <game>/                 every game in its own folder: a git submodule
 ```
 
@@ -50,14 +50,13 @@ The `Makefile` keeps them up to date:
 |----------------|--------------|
 | `make init`    | downloads the games after a fresh clone |
 | `make update`  | takes the newest version of every game (its `master`) and commits it here |
-| `make publish` | `make update`, then `git push`: the new versions are published |
-| `make status`  | shows which version of every game is published |
+| `make publish` | `make update`, then `git push` |
+| `make status`  | shows which version of every game is used here |
 | `make serve`   | the site on this computer, at http://localhost:8000 |
 
-A push to a game's own repository does not change the site: only `make update` (or `make publish`) here does.
+A push to a game's own repository does not change the version used here: only `make update` does.
 
 ## Other files
 
-- `_headers`: small security headers and pictures kept a week in the browsers.
 - `404.html`: shown for wrong addresses.
 - `robots.txt`: search engines may read everything; the sitemap will be added later.

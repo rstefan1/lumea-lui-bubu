@@ -1,10 +1,10 @@
 # Makefile – keeping the games of the village up to date.
 # Every game is a git submodule (see .gitmodules); this repository only remembers WHICH version
-# of every game is published. Cloudflare Pages publishes the site at every push to master.
+# of every game is used.
 #
 #   make init      download the games after a fresh clone
 #   make update    take the newest version of every game (from its master) and commit it here
-#   make publish   make update, then push: Cloudflare publishes the new versions
+#   make publish   make update, then push
 #   make status    show the version of every game
 #   make serve     try the site on this computer: http://localhost:8000
 
@@ -32,7 +32,7 @@ update: init
 		done; \
 		git add $$changed && \
 		git commit -m "Update $$msg" && \
-		echo "Updated: $$changed (run 'git push' or 'make publish' to put it online)"; \
+		echo "Updated: $$changed (run 'git push' or 'make publish' to push it)"; \
 	fi
 
 publish: update
