@@ -1,8 +1,9 @@
 /* =====================================================================
    assets/js/scroll-hint.js – the "Vezi tot satul ↓" button at the bottom of the screen.
    It tells children, parents and grandparents that there are more buildings below:
-     - shown only when part of the village is hidden below the screen and the page is at the top;
-     - a tap scrolls to the first building that is not fully seen;
+     - shown only when a building is hidden below the screen (less than half of its drawing is seen)
+       and the page is at the top; a building that is half seen already tells that there is more;
+     - a tap scrolls to that building;
      - it goes away as soon as the page is scrolled (and comes back at the top).
    ===================================================================== */
 (function () {
@@ -13,17 +14,27 @@
   var places = Array.prototype.slice.call(document.querySelectorAll(".place"));
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // the first building whose bottom (with its button) is below the screen
+  // the first building whose drawing is more than half below the screen
   function firstHidden() {
     var h = window.innerHeight;
     for (var i = 0; i < places.length; i++) {
-      if (places[i].getBoundingClientRect().bottom > h - 8) { return places[i]; }
+      var b = places[i].querySelector(".place__svg").getBoundingClientRect();
+      if (b.top + b.height / 2 > h) { return places[i]; }
     }
     return null;
   }
 
+  // small screens: the button would cover the name or the "Intră" of a game (which, cut by the edge, shows there is more)
+  function inTheWay() {
+    var h = window.innerHeight;
+    return places.some(function (place) {
+      var b = place.querySelector(".place__info").getBoundingClientRect();
+      return b.top < h && b.bottom > h - 72;
+    });
+  }
+
   function update() {
-    var hidden = firstHidden();
+    var hidden = !inTheWay() && firstHidden();
     hint.hidden = !hidden && window.scrollY < 40;
     hint.classList.toggle("is-gone", !hidden || window.scrollY > 40);
   }

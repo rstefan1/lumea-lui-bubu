@@ -219,18 +219,20 @@
     var points = [[startX, startY], [startX, startY + 30]];
     var doors = [];
     places.forEach(function (place) {
-      var pr = place.getBoundingClientRect(), sc = place.querySelector(".place__scene").getBoundingClientRect();
+      var pr = place.getBoundingClientRect(), sc = place.querySelector(".place__svg").getBoundingClientRect();
+      var doorAt = Number(place.getAttribute("data-door")) || 160;   // where the door is in the drawing (320 wide)
       var onLeft = place.classList.contains("place--left");
       var base = sc.bottom - box.top + 6;                       // just under the building, at its door
+      var cross = Math.max(base, startY + 52);                  // where the path to the door leaves the road (never in a sharp bend)
       var x = (onLeft ? pr.right + road * 0.75 : pr.left - road * 0.75) - box.left;
       x = Math.max(road * 0.7, Math.min(width - road * 0.7, x));
       if (phone) {
         // phones: the road goes along the whole building, on its free side
         points.push([x, pr.top - box.top + sc.height * 0.45], [x, pr.bottom - box.top - 30]);
       } else {
-        points.push([x, base]);
+        points.push([x, cross]);
       }
-      doors.push({ road: [x, base], door: [sc.left + sc.width / 2 - box.left, base - 4], onLeft: onLeft,
+      doors.push({ road: [x, cross], door: [sc.left + sc.width * doorAt / 320 - box.left, base - 4], onLeft: onLeft,
         color: getComputedStyle(place).getPropertyValue("--main").trim() || "#d9483b" });
     });
     var last = points[points.length - 1];
@@ -280,10 +282,13 @@
     html += strip(pts, widthAt, { phase: 0.5, ruts: true }, random);
 
     // at every crossing: a wooden sign with an arrow in the color of the game, pointing to the building
-    doors.forEach(function (d) {
+    // (not where there is no room for it between the road and the building)
+    doors.forEach(function (d, i) {
       var dir = d.onLeft ? -1 : 1;                                   // the building is on this side of the road
       var sx = d.road[0] + dir * (road * 0.55 + 16), sy = d.road[1] - road * 0.31 - 6;
-      html += signpost(sx, sy, dir, d.color, phone ? 0.8 : 1);
+      var b = rel(places[i].querySelector(".place__svg"), 0);
+      if (d.onLeft ? sx - 24 < b.x + b.w : sx + 24 > b.x) { return; }
+      html += signpost(sx, sy, dir, d.color, 1);
       blocks.push({ x: sx - 26, y: sy - 50, w: 52, h: 54 });
     });
 
@@ -305,7 +310,7 @@
     if (window.VILLAGE_SCENERY) {
       // where the games end: under it, the rest of the village (houses, the windmill, the ponds ...)
       var lastBottom = places[places.length - 1].getBoundingClientRect().bottom - box.top + 20;
-      var scenery = window.VILLAGE_SCENERY.fill({ width: width, height: height, phone: phone, blocks: blocks, lines: lines,
+      var scenery = window.VILLAGE_SCENERY.fill({ width: width, height: height, top: top, side: box.left, phone: phone, blocks: blocks, lines: lines,
         gamesEnd: lastBottom, random: rng(11) });
       // behind every game: trees and patches of the season in the background, so the month is seen right away
       var behind = window.VILLAGE_SCENERY.behind({ width: width, lines: lines, random: rng(13),

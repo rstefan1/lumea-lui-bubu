@@ -257,12 +257,13 @@
      at the bottom of the landscape, so the village starts without a line.
      Their classes sc-field--1 ... sc-field--6 let a mode of the page give them other colors ---------- */
   var FIELDS = ["#bfe29a", "#c4e3a1", "#b2d98b", "#cfe3a0", "#bddf98", "#d6dd98"];
-  function fields(width, height, random) {
-    var out = "", y = 0, i = 0;
+  function fields(width, height, random, top, side) {
+    var out = "", y = top, i = 0, x0 = -side - 20, x1 = width + side + 20;   // from one edge of the screen to the other
     while (y < height) {
       var h = 150 + random() * 120, a = 10 + random() * 16, b = 10 + random() * 16;
-      out += '<path d="M-20 ' + r(y) + " C" + r(width * 0.3) + " " + r(y - a) + " " + r(width * 0.7) + " " + r(y + b) + " " + r(width + 20) + " " + r(y) +
-        " V" + r(y + h + 30) + " H-20 Z" + '" fill="' + FIELDS[i % FIELDS.length] + '" class="sc-field sc-field--' + (i % FIELDS.length + 1) + '"/>';
+      if (!i) { a = b = 0; }   // the first one meets the landscape in a straight line, so it covers nothing of it
+      out += '<path d="M' + r(x0) + " " + r(y) + " C" + r(width * 0.3) + " " + r(y - a) + " " + r(width * 0.7) + " " + r(y + b) + " " + r(x1) + " " + r(y) +
+        " V" + r(y + h + 30) + " H" + r(x0) + ' Z" fill="' + FIELDS[i % FIELDS.length] + '" class="sc-field sc-field--' + (i % FIELDS.length + 1) + '"/>';
       y += h; i++;
     }
     return out;
@@ -512,7 +513,7 @@
       return '<g transform="translate(' + r(p.x) + " " + r(p.y) + ") scale(" + r(sk * flip) + " " + r(sk) + ')" class="sc-item sc-item--' + p.name + '">' +
         (p.name === "patch" ? patch(random, kinds) : ITEMS[p.name].draw()) + "</g>";
     }).join("");
-    return { back: fields(width, height, random), front: front };
+    return { back: fields(width, height, random, ctx.top || 0, ctx.side || 0), front: front };
   }
 
   /* ---------- Behind every game: a row of trees and patches of the season in the background ----------
