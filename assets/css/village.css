@@ -202,9 +202,9 @@ a:focus-visible, [tabindex]:focus-visible { outline: 5px solid var(--focus); out
 .village-road { position: absolute; left: 0; top: 0; width: 100%; z-index: 0; pointer-events: none; overflow: visible; }
 /* the things of the village are a little paler than the buildings of the games */
 .village-road .vr-scenery { opacity: 0.82; }
-.village-road .vr-glow-in { stop-color: #fff6c8; stop-opacity: 0.85; }
+.village-road .vr-glow-in { stop-color: #fff6c8; stop-opacity: 0.6; }
 .village-road .vr-glow-out { stop-color: #fff6c8; stop-opacity: 0; }
-.village-road .vr-rays-in { stop-color: #ffe06e; stop-opacity: 0.5; }
+.village-road .vr-rays-in { stop-color: #ffe06e; stop-opacity: 0.16; }
 .village-road .vr-rays-out { stop-color: #ffe06e; stop-opacity: 0; }
 .village-road .vr-shadow { fill: rgba(60, 80, 30, 0.22); }
 .village-road .vr-sign-post { fill: #8a5a32; }

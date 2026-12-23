@@ -18,7 +18,7 @@
    In the places still free at the end: small PATCHES of the season, only when the mode of the page asks for
    them with --patches in its modes/<name>/mode.css, e.g.  --patches: blooms bugs;  (the kinds: see PATCHES below).
    They are placed after everything else, so the rest of the village looks the same with or without them.
-   Behind every game there is also a row of trees and patches in the background (behind(), called by assets/js/road.js),
+   Behind every game there are also a few trees and a patch in the background (behind(), called by assets/js/road.js),
    so the month is seen right away around the first building, also on a phone held upright.
    Nothing here moves.
    ===================================================================== */
@@ -516,17 +516,21 @@
     return { back: fields(width, height, random, ctx.top || 0, ctx.side || 0), front: front };
   }
 
-  /* ---------- Behind every game: a row of trees and patches of the season in the background ----------
+  /* ---------- Behind every game: a few trees and a patch of the season in the background ----------
      So the month is seen right away, around the first building, even on a phone held upright.
-     The places are in units of the drawing of a building (320 x 240): the trees stand a little behind
-     the roof (the top of their crowns shows over it, and they are whole at the sides), the patches lie
-     on the far grass just at the top of the roof and at the two sides.
+     The places are in units of the drawing of a building (320 x 240): the trees stand at the two sides, a little behind
+     the building, so the roof keeps free air around it; the patch lies on the grass in front of them.
+     The games take turns with the rows, so two neighbours never look the same.
      They are drawn under the road and under the buildings, so nothing of a game is ever covered. */
-  var BEHIND_TREES = [[-4, 106, "fir"], [36, 100, "tree"], [86, 96, "apple"], [118, 92, "fir"],
-    [214, 94, "tree"], [262, 98, "apple"], [318, 104, "firs3"]];
-  var BEHIND_PATCHES = [[62, 82], [104, 80], [218, 80], [258, 82], [10, 124], [306, 128]];
+  var BEHIND = [
+    { trees: [[-4, 106, "fir"], [40, 100, "tree"], [318, 104, "firs3"]], patch: [10, 124] },
+    { trees: [[2, 106, "firs3"], [284, 98, "apple"], [322, 104, "fir"]], patch: [306, 128] },
+    { trees: [[0, 104, "apple"], [282, 98, "fir"], [320, 106, "tree"]], patch: [10, 124] }
+  ];
+  var PEOPLE = ["kids", "children", "sleds"];   // these play in the fields, not next to a roof
   function behind(ctx) {
-    var kinds = askedPatches(), random = ctx.random, out = "";
+    var random = ctx.random, out = "";
+    var kinds = askedPatches().filter(function (kind) { return PEOPLE.indexOf(kind.replace("?", "")) < 0; });
     // nothing on the road (it comes down from the landscape, maybe right next to a building)
     function onRoad(x, y, w, h) {
       return ctx.lines.some(function (l) {
@@ -543,12 +547,10 @@
       var flip = random() < 0.5 ? -1 : 1;
       out += '<g transform="translate(' + r(x) + " " + r(y) + ") scale(" + r(s * flip) + " " + r(s) + ')" class="sc-item sc-item--' + name + '">' + inner + "</g>";
     }
-    ctx.scenes.forEach(function (b) {
-      var u = b.w / 320;   // one unit of the drawing, in pixels
-      BEHIND_TREES.forEach(function (t) { put(t[2], b.x + t[0] * u, b.y + t[1] * u, 0.78 * u, ITEMS[t[2]].draw()); });
-      if (kinds.length) {
-        BEHIND_PATCHES.forEach(function (p) { put("patch", b.x + p[0] * u, b.y + p[1] * u, 1.05 * u, patch(random, kinds)); });
-      }
+    ctx.scenes.forEach(function (b, i) {
+      var u = b.w / 320, row = BEHIND[i % BEHIND.length];   // u: one unit of the drawing, in pixels
+      row.trees.forEach(function (t) { put(t[2], b.x + t[0] * u, b.y + t[1] * u, 0.78 * u, ITEMS[t[2]].draw()); });
+      if (kinds.length) { put("patch", b.x + row.patch[0] * u, b.y + row.patch[1] * u, 1.05 * u, patch(random, kinds)); }
     });
     return out;
   }
