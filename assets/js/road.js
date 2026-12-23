@@ -42,12 +42,18 @@
   }
 
   /* ---------- The middle line of the road: a smooth curve through the points (Catmull-Rom) ---------- */
+  function handle(a, b, longest) {
+    var dx = (b[0] - a[0]) / 6, dy = (b[1] - a[1]) / 6, k = Math.min(1, longest / (Math.hypot(dx, dy) || 1));
+    return [dx * k, dy * k];
+  }
   function sample(points) {
     var out = [];
     for (var i = 0; i < points.length - 1; i++) {
       var p0 = points[i - 1] || points[i], p1 = points[i], p2 = points[i + 1], p3 = points[i + 2] || p2;
-      var c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-      var c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      // the handles are never longer than a part of the piece itself: a short piece next to a long one makes no loop
+      var piece = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * 0.4;
+      var h1 = handle(p0, p2, piece), h2 = handle(p1, p3, piece);
+      var c1 = [p1[0] + h1[0], p1[1] + h1[1]], c2 = [p2[0] - h2[0], p2[1] - h2[1]];
       var n = Math.max(4, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 6));
       for (var k = (i ? 1 : 0); k <= n; k++) {
         var t = k / n, u = 1 - t;
@@ -60,6 +66,8 @@
     // distance along the road and the direction across it (the normal) at every point
     var s = 0;
     return out.map(function (p, i) {
+      // it starts straight down, like the end of the road of the landscape
+      if (!i && points[0][0] === points[1][0]) { return { x: p[0], y: p[1], s: 0, nx: -1, ny: 0 }; }
       var a = out[Math.max(0, i - 1)], b = out[Math.min(out.length - 1, i + 1)];
       var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
       if (i) { s += Math.hypot(p[0] - out[i - 1][0], p[1] - out[i - 1][1]); }
@@ -97,24 +105,40 @@
       ruts[0].push([p.x + p.nx * w * 0.3, p.y + p.ny * w * 0.3]);
       ruts[1].push([p.x - p.nx * w * 0.3, p.y - p.ny * w * 0.3]);
     });
-    var shape = left.concat(right.slice().reverse());
-    var light = lightL.concat(lightR.slice().reverse());
+    // a path ends at the door with a round end; the main road goes on under the fence
+    var end = pts[pts.length - 1], round = [], roundLight = [];
+    if (opts.border) {
+      for (var a = 1; a < 8; a++) {
+        var c = Math.cos(a * Math.PI / 8), q = Math.sin(a * Math.PI / 8), half = widthAt(end.s) / 2;
+        // (ny, -nx) is the direction of the path
+        round.push([end.x + (end.nx * c + end.ny * q) * half, end.y + (end.ny * c - end.nx * q) * half]);
+        roundLight.push([end.x + (end.nx * c + end.ny * q) * half * 0.46, end.y + (end.ny * c - end.nx * q) * half * 0.46]);
+      }
+    }
+    var back = right.slice().reverse();
+    var shape = left.concat(round, back);
+    var light = lightL.concat(roundLight, lightR.slice().reverse());
     var out = '<path d="' + smooth(shape, true) + '" class="vr-ground-shadow" transform="translate(0 3)"/>' +
-      '<path d="' + smooth(shape, true) + '" class="vr-earth vr-earth--open"/>' +
+      '<path d="' + smooth(shape, true) + '" class="vr-earth"/>' +
       '<path d="' + smooth(light, true) + '" class="vr-light"/>' +
       // the darker rim only along the two edges, not across the ends (so the road joins the one of the landscape)
-      '<path d="' + smooth(left) + '" class="vr-rim"/><path d="' + smooth(right) + '" class="vr-rim"/>';
+      (opts.border ? '<path d="' + smooth(shape) + '" class="vr-rim"/>' :
+        '<path d="' + smooth(left) + '" class="vr-rim"/><path d="' + smooth(right) + '" class="vr-rim"/>');
     if (opts.ruts) {
       out += '<path d="' + smooth(ruts[0]) + '" class="vr-rut"/><path d="' + smooth(ruts[1]) + '" class="vr-rut"/>';
     }
     // little stones along the edges, only on some stretches of the road
+    var stones = ["", ""], tufts = "", flowers = "";
     [left, right].forEach(function (edge, side) {
       for (var i = 0; i < edge.length; i += 2) {
         if (!opts.border && Math.sin(pts[i].s / 95 + opts.phase * 3 + side * 2) < 0.6) { continue; }   // the paths to the doors: stones all along
         var e = edge[i];
-        out += '<ellipse cx="' + r(e[0]) + '" cy="' + r(e[1]) + '" rx="' + r(2.6 + random() * 1.6) + '" ry="' + r(2 + random()) + '" class="vr-border-stone"/>';
+        stones[Math.floor(random() * 2)] += "M" + r(e[0]) + " " + r(e[1]) + "h" + r(0.8 + random() * 1.6);
       }
     });
+    // all the stones of one size are one line with round ends (a few shapes to draw, not hundreds)
+    out += '<path d="' + stones[0] + '" class="vr-border-rim"/><path d="' + stones[0] + '" class="vr-border-stone"/>' +
+      '<path d="' + stones[1] + '" class="vr-border-rim vr-border-rim--big"/><path d="' + stones[1] + '" class="vr-border-stone vr-border-stone--big"/>';
     // a few pebbles on the road
     for (var i = 0; i < pts.length; i += 11) {
       if (random() < 0.6) { continue; }
@@ -123,23 +147,23 @@
     }
     // small groups of 2 or 3 tufts of grass on the edges, sometimes with a flower
     function tuft(x, y, h) {
-      return '<path d="M' + r(x) + " " + r(y) + " q-2 -" + r(h * 0.5) + " -4 -" + r(h * 0.8) + " M" + r(x) + " " + r(y) + " q0 -" + r(h * 0.6) + " 0 -" + r(h) +
-        " M" + r(x) + " " + r(y) + " q2 -" + r(h * 0.5) + " 4 -" + r(h * 0.75) + '" class="vr-tuft"/>';
+      tufts += "M" + r(x) + " " + r(y) + " q-2 -" + r(h * 0.5) + " -4 -" + r(h * 0.8) + " M" + r(x) + " " + r(y) + " q0 -" + r(h * 0.6) + " 0 -" + r(h) +
+        " M" + r(x) + " " + r(y) + " q2 -" + r(h * 0.5) + " 4 -" + r(h * 0.75);
     }
     [left, right].forEach(function (edge) {
       for (var j = 4 + Math.floor(random() * 6); j < edge.length - 4; j += 10 + Math.floor(random() * 10)) {
         var e = edge[j], n = 2 + Math.floor(random() * 2);
-        for (var t = 0; t < n; t++) { out += tuft(e[0] + (t - 1) * 5, e[1] + 2 + (t % 2) * 2, 7 + random() * 5); }
+        for (var t = 0; t < n; t++) { tuft(e[0] + (t - 1) * 5, e[1] + 2 + (t % 2) * 2, 7 + random() * 5); }
         if (random() < 0.35) {
-          out += '<circle cx="' + r(e[0] + 4) + '" cy="' + r(e[1] - 8) + '" r="2.4" class="vr-flower' + (random() < 0.5 ? "" : " vr-flower--2") + '"/>';
+          flowers += '<circle cx="' + r(e[0] + 4) + '" cy="' + r(e[1] - 8) + '" r="2.4" class="vr-flower' + (random() < 0.5 ? "" : " vr-flower--2") + '"/>';
         }
       }
     });
     // and a tuft in the middle of the road, now and then (only on the main road)
     if (opts.ruts) {
-      for (var m = 18; m < pts.length - 6; m += 22 + Math.floor(random() * 14)) { out += tuft(pts[m].x, pts[m].y + 3, 6 + random() * 3); }
+      for (var m = 18; m < pts.length - 6; m += 22 + Math.floor(random() * 14)) { tuft(pts[m].x, pts[m].y + 3, 6 + random() * 3); }
     }
-    return out;
+    return out + (tufts ? '<path d="' + tufts + '" class="vr-tuft"/>' : "") + flowers;
   }
 
   // a wooden sign on a post: an arrow board (in the color of the game) pointing to its building
@@ -226,8 +250,6 @@
       // the path dips only a little, so it stays above the name of the game (.place__info, assets/css/buildings.css)
       var mx = (d.road[0] + d.door[0]) / 2, my = Math.max(d.road[1], d.door[1]) + road * 0.12;
       var pathPts = sample([d.road, [mx, my], d.door]);
-      // a little trodden place in front of the door, then the path itself (wide, with stones along it)
-      html += '<ellipse cx="' + r(d.door[0]) + '" cy="' + r(d.door[1] + 4) + '" rx="' + r(road * 0.75) + '" ry="' + r(road * 0.3) + '" class="vr-earth"/>';
       html += strip(pathPts, function () { return road * 0.62; }, { phase: i, ruts: false, border: true }, random);
       lines.push({ pts: pathPts, half: function () { return road * 0.31 + 6; } });
     });

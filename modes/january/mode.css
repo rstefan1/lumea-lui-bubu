@@ -68,11 +68,12 @@
 
 /* ---------- The country road: packed snow with two muddy wheel tracks; dry grass, no flowers ---------- */
 .village-road .vr-ground-shadow { fill: rgba(90, 120, 160, 0.18); }
-.village-road .vr-earth { fill: #e9edf1; stroke: #c3ceda; }
+.village-road .vr-earth { fill: #e9edf1; }
 .village-road .vr-rim { stroke: #c3ceda; }
 .village-road .vr-light { fill: #f6f8fa; }
 .village-road .vr-rut { stroke: #b9a78a; opacity: 0.6; }
-.village-road .vr-border-stone { fill: #f6f9fb; stroke: #b3bfcc; }
+.village-road .vr-border-stone { stroke: #f6f9fb; }
+.village-road .vr-border-rim { stroke: #b3bfcc; }
 .village-road .vr-pebble, .village-road .vr-flower { display: none; }
 .village-road .vr-tuft { stroke: #b3a27a; }
 .village-road .vr-shadow, .village-road .sc-shadow { fill: rgba(90, 120, 160, 0.2); }
