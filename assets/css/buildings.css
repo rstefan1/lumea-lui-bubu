@@ -163,10 +163,10 @@ a.place .place__btn::after {
 .place--soon .place__svg { filter: saturate(0.6); opacity: 0.88; }
 .place--soon .place__info { filter: saturate(0.55); opacity: 0.9; }
 .place--soon .place__title { color: #4a4860; }
-.place__title {   /* Fredoka: round and soft letters, as on the title of "Bubu în tren" */
-  font-family: "Fredoka", "Baloo 2", "Atkinson Hyperlegible", sans-serif; font-weight: 600;
+.place__title {   /* Baloo 2, as on the entrance sign: round letters, with all the Romanian ones (ă, ș, ț) */
+  font-family: "Baloo 2", "Atkinson Hyperlegible", sans-serif; font-weight: 700;
   letter-spacing: 0.3px;
-  font-size: 1.75rem; line-height: 1.1; color: var(--ink);
+  font-size: 1.85rem; line-height: 1.1; color: var(--ink);
 }
 .place__desc { margin-top: 4px; font-size: 1.05rem; color: var(--muted); max-width: 30ch; }
 .place__btn {
@@ -200,18 +200,18 @@ a.place:active .place__btn { transform: translateY(3px); box-shadow: 0 1px 0 rgb
 /* ---------- Tablets: narrower boards, so a longer name still fits on one line ---------- */
 @media (max-width: 1050px) {
   .place__info { padding-left: 16px; padding-right: 16px; }
-  .place__title { font-size: 1.55rem; }
+  .place__title { font-size: 1.65rem; }
   .place__badge { left: -16px; }
 }
 
 /* ---------- Phones ---------- */
 @media (max-width: 600px) {
-  .place__title { font-size: 1.6rem; }
+  .place__title { font-size: 1.7rem; }
   .place__info { margin-top: 32px; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .place__info { --frame: 8px; margin-top: 28px; padding: 6px 16px 9px; }   /* the path to the door stays visible */
-  .place__title { font-size: 1.3rem; }
+  .place__title { font-size: 1.4rem; }
   .place__btn { margin-top: 7px; min-height: 44px; padding: 6px 22px; font-size: 1.15rem; }
   .place__badge { left: -40px; top: -22px; font-size: 1rem; }
 }
