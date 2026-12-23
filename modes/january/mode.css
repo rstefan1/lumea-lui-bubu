@@ -41,7 +41,7 @@
   /* what is in the snow: children on sleds, here and there (the kinds: see PATCHES in assets/js/scenery.js;
      "?" = only here and there) */
   --patches: sleds?;
-  /* children playing together, one of each (see SCENES in assets/js/scenery.js): a sledding hill, a snowman being made */
+  /* children playing together, one of each (see SCENES in assets/js/scenery.js): a sledding hill, a snowman and the children who made him */
   --scenes: sled-hill snowman-kids;
 }
 /* ====================== no need to change below ======================= */

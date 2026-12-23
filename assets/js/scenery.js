@@ -464,14 +464,10 @@
         at(-44, -51, 0, child(random, false, 0)) + at(6, -23, 39, sled(random, 0)) +
         at(54, 1, 0, sled(random, 0)) + at(80, 2, 0, child(random, false, 0));
     } },
-    // a snowman almost ready: his head is still a snowball on the ground, between two children
-    "snowman-kids": { w: 92, h: 50, draw: function (random) {
-      return '<ellipse cx="0" cy="0" rx="42" ry="4" class="sc-shadow"/>' +
-        '<circle cx="-8" cy="-14" r="14" class="sc-snowman"/><circle cx="-8" cy="-35" r="10.5" class="sc-snowman"/>' +
-        '<path d="M-17 -38 L-27 -46 M1 -38 L11 -45" class="sc-twig"/>' +
-        '<circle cx="-8" cy="-37" r="1.4" class="sc-ink"/><circle cx="-8" cy="-31" r="1.4" class="sc-ink"/><circle cx="-8" cy="-18" r="1.6" class="sc-ink"/>' +
-        '<circle cx="19" cy="-7" r="7.5" class="sc-snowman"/>' +
-        at(-32, 1, 0, child(random, false, 0)) + at(34, 1, 0, child(random, false, 0));
+    // a snowman just finished, between the two children who made him
+    "snowman-kids": { w: 92, h: 76, draw: function (random) {
+      return '<ellipse cx="0" cy="0" rx="42" ry="4" class="sc-shadow"/>' + ITEMS.snowman.draw() +
+        at(-33, 1, 0, child(random, false, 0, "pink")) + at(33, 1, 0, child(random, false, 0, "blue"));
     } }
   };
   // the kinds of patches a mode can ask for (--patches in modes/<name>/mode.css);
