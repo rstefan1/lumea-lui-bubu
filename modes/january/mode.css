@@ -38,9 +38,11 @@
   --falling-time: 14;    /* seconds for a snowflake to fall from the top to the bottom: bigger = slower */
   --falling-big: 15;     /* out of 100 snowflakes, how many are big six-armed stars (the rest are small dots) */
 
-  /* what is in the snow: children with woolly hats, here and there (the kinds: see PATCHES in assets/js/scenery.js;
+  /* what is in the snow: children on sleds, here and there (the kinds: see PATCHES in assets/js/scenery.js;
      "?" = only here and there) */
-  --patches: kids? sleds?;
+  --patches: sleds?;
+  /* children playing together, one of each (see SCENES in assets/js/scenery.js): a sledding hill, a snowman being made */
+  --scenes: sled-hill snowman-kids;
 }
 /* ====================== no need to change below ======================= */
 
@@ -53,8 +55,10 @@
 /* ---------- The snow on everything (the hidden shapes of assets/js/season-shapes.js) and the snowmen ---------- */
 .snow, .village-road .sc-item--snowman { display: inline; }
 .snow { fill: var(--snow); stroke: var(--snow-shade); }
-.village-road .sc-child-hat { display: inline; }      /* the children wear woolly hats */
+.village-road .sc-child-hat { display: inline; }      /* the children wear woolly hats ... */
+.village-road .sc-child-limb { stroke: #5f7396; }     /* ... and warm sleeves and trousers */
 .village-road .sc-snowman { fill: var(--snow); stroke: var(--snow-shade); }
+.village-road .sc-sled-track { stroke: var(--snow-shade); }
 
 /* ---------- The fields and the yards of the buildings: snow ---------- */
 .village-road .sc-field--1 { fill: var(--field); }

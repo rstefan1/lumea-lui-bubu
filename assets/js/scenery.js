@@ -17,7 +17,8 @@
    the seasonal shapes of assets/js/season-shapes.js (snow, lights, ornaments, bows), hidden too.
    In the places still free at the end: small PATCHES of the season, only when the mode of the page asks for
    them with --patches in its modes/<name>/mode.css, e.g.  --patches: blooms bugs;  (the kinds: see PATCHES below).
-   They are placed after everything else, so the rest of the village looks the same with or without them.
+   A mode can also ask for SCENES, a few children playing together (a sledding hill ...), with --scenes; one of each.
+   The patches are placed after everything else, so the rest of the village looks the same with or without them.
    Behind every game there are also a few trees and a patch in the background (behind(), called by assets/js/road.js),
    so the month is seen right away around the first building, also on a phone held upright.
    Nothing here moves.
@@ -338,8 +339,8 @@
   // a child of the village: with a balloon ("children"), or waving ("kids"); it also carries a woolly hat and
   // a school bag, hidden until a mode shows them (.sc-child-hat in winter, .sc-child-bag in September)
   var CLOTHES = ["red", "yellow", "blue", "pink", "purple", "white"];
-  function child(random, balloon) {
-    var x = -10 + random() * 20, c = CLOTHES[Math.floor(random() * CLOTHES.length)], b = CLOTHES[Math.floor(random() * 5)];
+  function child(random, balloon, at) {   // "at": his place, else somewhere on the patch
+    var x = at === undefined ? -10 + random() * 20 : at, c = CLOTHES[Math.floor(random() * CLOTHES.length)], b = CLOTHES[Math.floor(random() * 5)];
     var dress = random() < 0.5, d = random() < 0.5 ? -1 : 1;
     var arms = balloon ? "M-3 -15 L" + r(-6 * d) + " -10 M3 -15 L" + r(6 * d) + " -19" : "M-3 -15 L-7 -21 M3 -15 L7 -21";
     return '<g class="sc-child" transform="translate(' + r(x) + ' 0)">' +
@@ -394,8 +395,8 @@
     return '<g class="patch patch--leaves">' + out + "</g>";
   }
   // a child in a woolly hat, sitting on a wooden sled in the snow
-  function sled(random) {
-    var x = -8 + random() * 12, c = CLOTHES[Math.floor(random() * 5)];
+  function sled(random, at) {
+    var x = at === undefined ? -8 + random() * 12 : at, c = CLOTHES[Math.floor(random() * 5)];
     return '<g class="patch patch--sleds" transform="translate(' + r(x) + ' 0)"><path d="M10 -4 Q15 -2 17 -8" class="sc-sled-rope"/>' +
       '<path d="M-12 -1 H8 Q12 -1 11.4 -5 M-9 -1.5 V-4 M5 -1.5 V-4" class="sc-sled-runner"/><rect x="-11" y="-7" width="18" height="3" rx="1" class="sc-sled-seat"/>' +
       '<path d="M-6 -6.5 Q-6 -15 -1.5 -15 Q3 -15 3 -6.5 Z M1 -9.6 H7.4 V-6.6 H1 Z" class="sc-bl-' + c + '"/>' +
@@ -425,15 +426,39 @@
       '<path d="M' + r(x - 8) + " -10 H" + r(x + 8) + " L" + r(x + 6) + " 0 H" + r(x - 6) + ' Z" class="sc-basket"/>' +
       '<path d="M' + r(x - 7.4) + " -6.6 H" + r(x + 7.4) + " M" + r(x - 6.8) + " -3.3 H" + r(x + 6.8) + '" class="sc-basket-weave"/></g>';
   }
+  /* ---------- The scenes: a few children playing together, one of each in the village ----------
+     A mode asks for them with --scenes in its modes/<name>/mode.css, e.g.  --scenes: sled-hill snowman-kids; */
+  function at(x, y, turn, inner) {
+    return '<g transform="translate(' + x + " " + y + ")" + (turn ? " rotate(" + turn + ")" : "") + '">' + inner + "</g>";
+  }
+  var SCENES = {
+    // a little hill of snow: a child waits at the top, one slides down, one is already at the bottom, a friend cheers
+    "sled-hill": { w: 176, h: 88, draw: function (random) {
+      return '<ellipse cx="0" cy="0" rx="86" ry="5" class="sc-shadow"/>' +
+        '<path d="M-86 1 C-74 -2 -70 -24 -60 -42 C-54 -54 -28 -56 -16 -46 C4 -30 24 -4 60 1 Z" class="sc-snowman"/>' +
+        '<path d="M-22 -45 C0 -30 20 -8 48 -2 M-29 -44 C-6 -27 14 -4 40 0" class="sc-sled-track"/>' +
+        at(-44, -51, 0, child(random, false, 0)) + at(6, -23, 39, sled(random, 0)) +
+        at(54, 1, 0, sled(random, 0)) + at(80, 2, 0, child(random, false, 0));
+    } },
+    // a snowman almost ready: his head is still a snowball on the ground, between two children
+    "snowman-kids": { w: 92, h: 50, draw: function (random) {
+      return '<ellipse cx="0" cy="0" rx="42" ry="4" class="sc-shadow"/>' +
+        '<circle cx="-8" cy="-14" r="14" class="sc-snowman"/><circle cx="-8" cy="-35" r="10.5" class="sc-snowman"/>' +
+        '<path d="M-17 -38 L-27 -46 M1 -38 L11 -45" class="sc-twig"/>' +
+        '<circle cx="-8" cy="-37" r="1.4" class="sc-ink"/><circle cx="-8" cy="-31" r="1.4" class="sc-ink"/><circle cx="-8" cy="-18" r="1.6" class="sc-ink"/>' +
+        '<circle cx="19" cy="-7" r="7.5" class="sc-snowman"/>' +
+        at(-32, 1, 0, child(random, false, 0)) + at(34, 1, 0, child(random, false, 0));
+    } }
+  };
   // the kinds of patches a mode can ask for (--patches in modes/<name>/mode.css);
   // a kind written with a "?" after it (e.g. snowdrops?) grows only here and there
   var PATCHES = { snowdrops: snowdrops, blooms: blooms, puddles: puddle, sheaves: sheaves, watermelons: watermelons,
     pumpkins: pumpkins, leaves: leaves, sleds: sled, corn: corn, baskets: basket };
   function patch(random, kinds) {
     var out = "";
-    kinds.forEach(function (asked) {
-      var kind = asked.replace("?", "");
-      if (kind !== asked && random() >= 0.3) { return; }                         // "kind?": only on some patches
+    kinds.forEach(function (word) {
+      var kind = word.replace("?", "");
+      if (kind !== word && random() >= 0.3) { return; }                         // "kind?": only on some patches
       var sparse = kind === "pumpkins" || kind === "watermelons";                // not on every patch: a field is not a garden
       if (PATCHES[kind] && !(sparse && random() < 0.45)) { out += PATCHES[kind](random); }
       if (kind === "bugs" && random() < 0.4) { out += bug(random); }          // a bee or a ladybug on some patches
@@ -442,8 +467,9 @@
     });
     return out;
   }
-  function askedPatches() {
-    var value = getComputedStyle(document.documentElement).getPropertyValue("--patches") || "";
+  // the words of a setting of the mode, e.g. --patches: blooms bugs;
+  function asked(setting) {
+    var value = getComputedStyle(document.documentElement).getPropertyValue(setting) || "";
     return value.replace(/["']/g, " ").trim().split(/[\s,]+/).filter(Boolean);
   }
 
@@ -474,6 +500,20 @@
     var most = Math.round(width * height / (ctx.phone ? 45000 : 72000));
     var placed = [], n = 0, count = {}, tries = Math.round(width * height / (ctx.phone ? 900 : 1400));
     var turn = { center: 0, rest: 0 };
+    // first the scenes of the mode: they are the biggest (with their own random numbers and only if they fit)
+    var sceneRandom = ctx.sceneRandom, sk0 = ctx.phone ? 1.1 : k * 1.25;
+    asked("--scenes").forEach(function (name) {
+      var scene = SCENES[name];
+      if (!scene) { return; }
+      var w = scene.w * sk0, h = scene.h * sk0;
+      for (var t = 0; t < 1500; t++) {
+        var x = sceneRandom() * (width - w), y = 20 + sceneRandom() * (height - 80);
+        if (!free(x - gap / 2, y - gap / 2, w + gap, h + gap)) { continue; }
+        mark(x - gap / 2, y - gap / 2, w + gap, h + gap);
+        placed.push({ x: x + w / 2, y: y + h, name: name, scale: sk0, inner: scene.draw(sceneRandom), flip: sceneRandom() < 0.5 });
+        return;
+      }
+    });
     for (var t = 0; t < tries && placed.length < most; t++) {
       // first a place, then a thing that may stand there
       var y0 = 20 + random() * (height - 80);
@@ -494,7 +534,7 @@
       }
     }
     // the patches of the season, in the places that are still free (after everything else: the village stays the same)
-    var kinds = askedPatches();
+    var kinds = asked("--patches");
     // a little bigger than the rest, and on phones bigger and closer together still, so they are seen on a small screen
     var pk = ctx.phone ? 1.4 : k * 1.25, pw = 40 * pk, ph = 38 * pk, pgap = ctx.phone ? 6 : 14;
     var patches = kinds.length ? Math.round(width * height / (ctx.phone ? 11000 : 26000)) : 0;
@@ -509,9 +549,9 @@
     // drawn from the top down, so the lower ones stand in front
     placed.sort(function (a, b) { return a.y - b.y; });
     var front = placed.map(function (p) {
-      var flip = p.flip && p.name !== "waysideCross" ? -1 : 1, sk = p.name === "patch" ? pk : k;
+      var flip = p.flip && p.name !== "waysideCross" ? -1 : 1, sk = p.scale || (p.name === "patch" ? pk : k);
       return '<g transform="translate(' + r(p.x) + " " + r(p.y) + ") scale(" + r(sk * flip) + " " + r(sk) + ')" class="sc-item sc-item--' + p.name + '">' +
-        (p.name === "patch" ? patch(random, kinds) : ITEMS[p.name].draw()) + "</g>";
+        (p.inner || (p.name === "patch" ? patch(random, kinds) : ITEMS[p.name].draw())) + "</g>";
     }).join("");
     return { back: fields(width, height, random, ctx.top || 0, ctx.side || 0), front: front };
   }
@@ -530,7 +570,7 @@
   var PEOPLE = ["kids", "children", "sleds"];   // these play in the fields, not next to a roof
   function behind(ctx) {
     var random = ctx.random, out = "";
-    var kinds = askedPatches().filter(function (kind) { return PEOPLE.indexOf(kind.replace("?", "")) < 0; });
+    var kinds = asked("--patches").filter(function (kind) { return PEOPLE.indexOf(kind.replace("?", "")) < 0; });
     // nothing on the road (it comes down from the landscape, maybe right next to a building)
     function onRoad(x, y, w, h) {
       return ctx.lines.some(function (l) {

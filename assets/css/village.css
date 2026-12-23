@@ -334,6 +334,7 @@ a:focus-visible, [tabindex]:focus-visible { outline: 5px solid var(--focus); out
 .village-road .sc-flower-yellow { fill: #ffe066; }
 .village-road .sc-flower-pink { fill: #ff9eb5; }
 .village-road .sc-flower-blue { fill: #8fb8ff; }
+.village-road .sc-sled-track { fill: none; stroke: #c9d8e6; stroke-width: 1.4; stroke-linecap: round; }
 .village-road .sc-snowman { fill: #fbfdff; stroke: #c9d8e6; stroke-width: 1; }
 .village-road .sc-twig { fill: none; stroke: #6b4426; stroke-width: 2; stroke-linecap: round; }
 .village-road .sc-scarf { fill: #d9302b; }

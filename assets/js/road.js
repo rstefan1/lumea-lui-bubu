@@ -311,7 +311,7 @@
       // where the games end: under it, the rest of the village (houses, the windmill, the ponds ...)
       var lastBottom = places[places.length - 1].getBoundingClientRect().bottom - box.top + 20;
       var scenery = window.VILLAGE_SCENERY.fill({ width: width, height: height, top: top, side: box.left, phone: phone, blocks: blocks, lines: lines,
-        gamesEnd: lastBottom, random: rng(11) });
+        gamesEnd: lastBottom, random: rng(11), sceneRandom: rng(17) });
       // behind every game: trees and patches of the season in the background, so the month is seen right away
       var behind = window.VILLAGE_SCENERY.behind({ width: width, lines: lines, random: rng(13),
         scenes: places.map(function (place) { var b = rel(place.querySelector(".place__svg"), 0); return { x: b.x, y: b.y, w: b.w }; }) });
