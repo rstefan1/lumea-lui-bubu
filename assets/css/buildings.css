@@ -164,15 +164,16 @@ a.place .place__svg {
     linear-gradient(90deg, var(--wood-dark), var(--wood) 50%, var(--wood-dark)) left top / 14px 100% no-repeat,
     linear-gradient(90deg, var(--wood-dark), var(--wood) 50%, var(--wood-dark)) right top / 14px 100% no-repeat;
 }
-/* a game that can be played: a soft ring that pulses around "Intră"
-   (only transform / opacity; nothing moves with "reduce motion") */
+/* a game that can be played: a soft ring pulses around "Intră" while the mouse (or the keyboard) is on that game,
+   so only one button asks for attention at a time (only transform / opacity; nothing moves with "reduce motion") */
 a.place .place__btn { position: relative; }
 a.place .place__btn::after {
   content: ""; position: absolute; inset: -4px; border-radius: inherit;
   border: 4px solid var(--main); opacity: 0;
-  animation: btn-ring 2.4s ease-out infinite;
   pointer-events: none;
 }
+a.place:focus-visible .place__btn::after { animation: btn-ring 2.4s ease-out infinite; }
+@media (hover: hover) { a.place:hover .place__btn::after { animation: btn-ring 2.4s ease-out infinite; } }
 @keyframes btn-ring { 0% { transform: scale(1); opacity: 0.7; } 70%, 100% { transform: scale(1.35, 1.6); opacity: 0; } }
 /* not open yet: a little paler, so the eye goes first to the games that can be played */
 .place--soon .place__svg { filter: saturate(0.6); opacity: 0.88; }

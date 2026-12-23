@@ -6,7 +6,7 @@
 
    Everything about the snow (the colors, the snowflakes) comes from the January mode, modes/january/mode.css:
    a change there changes Christmas too. To change something only at Christmas, write it in the SETTINGS below
-   (e.g. add the line   --falling-count: 60;   for more snowflakes only at Christmas).
+   (e.g. add the line   --falling-count: 40;   for more snowflakes only at Christmas).
    ===================================================================== */
 @import url("../january/mode.css");
 

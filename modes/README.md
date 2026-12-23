@@ -75,7 +75,7 @@ to see the change. The pictures of a mode (`.svg`) are in its folder too.
 ## Old phones and laptops
 
 Nothing a mode shows moves, except the falling things. In the village itself only the clouds, the smoke over the chimneys
-and the ring around "Intră" move, all of them small and only with `transform` (and `opacity`). The falling things are a few dozen small elements
+and the ring around "Intră" (only on the game under the mouse) move, all of them small and only with `transform` (and `opacity`). The falling things are a few dozen small elements
 moved only by the graphics card (CSS animations of `transform`): no JavaScript runs while they fall. There are fewer of them
 on small screens, on weak devices and with "Data Saver", and none when "reduce motion" is turned on.
 Keep it that way in a new mode: no blinking lights in the drawings, no large moving pictures.

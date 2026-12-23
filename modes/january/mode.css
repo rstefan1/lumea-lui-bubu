@@ -34,7 +34,7 @@
   --footer: #5b7d9f;
 
   /* the snowflakes */
-  --falling-count: 45;   /* how many on a big screen (phones and old devices get fewer); 0 = no snowflakes */
+  --falling-count: 22;   /* how many on a big screen (phones and old devices get fewer); 0 = no snowflakes */
   --falling-time: 14;    /* seconds for a snowflake to fall from the top to the bottom: bigger = slower */
   --falling-big: 15;     /* out of 100 snowflakes, how many are big six-armed stars (the rest are small dots) */
 
