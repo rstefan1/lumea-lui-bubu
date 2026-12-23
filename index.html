@@ -40,8 +40,9 @@
 
 <header class="entrance">
   <div class="sign">
-    <p class="bubble">Eu sunt Bubu.<br>Bun venit în satul meu!</p>
-    <img class="sign__bubu" src="assets/img/bubu.webp" alt="Bubu, buburuza de pluș" width="320" height="320">
+    <p class="bubble" id="bubble" aria-live="polite">Eu sunt Bubu.<br>Bun venit în satul meu!</p>
+    <!-- a tap makes him hop and say something else (assets/js/bubu.js, data/bubu.js) -->
+    <button class="sign__bubu" id="bubu" type="button"><img src="assets/img/bubu.webp" alt="Bubu, buburuza de pluș" width="320" height="320"></button>
     <div class="sign__board">
       <h1 class="sign__title">Lumea lui Bubu</h1>
       <p class="sign__sub">Satul jocurilor</p>
@@ -62,6 +63,8 @@
 </footer>
 
 <script src="data/places.js"></script>
+<script src="data/bubu.js"></script>
+<script src="assets/js/bubu.js"></script>
 <script src="assets/js/season-shapes.js"></script>
 <script src="assets/js/buildings.js"></script>
 <script src="assets/js/scenery.js"></script>
