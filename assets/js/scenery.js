@@ -336,21 +336,43 @@
       '<path d="M-3.6 0 A3.6 3.6 0 0 1 3.6 0 Z" class="sc-ladybug"/><path d="M0 0 V-3.6" class="sc-ladybug-line"/>' +
       '<path d="' + circle(-1.8, -1.4, 0.7) + circle(1.6, -2.2, 0.7) + circle(1.9, -0.6, 0.6) + '" class="sc-bug-ink"/></g>';
   }
-  // a child of the village: with a balloon ("children"), or waving ("kids"); it also carries a woolly hat and
-  // a school bag, hidden until a mode shows them (.sc-child-hat in winter, .sc-child-bag in September)
-  var CLOTHES = ["red", "yellow", "blue", "pink", "purple", "white"];
-  function child(random, balloon, at) {   // "at": his place, else somewhere on the patch
+  // a child of the village: with a balloon ("children"), or waving ("kids"), always dressed from head to toe:
+  // a jacket with long sleeves and trousers, or a dress with long sleeves and thick tights, and shoes;
+  // it also carries a woolly hat with a scarf and a school bag, hidden until a mode shows them
+  // (.sc-child-hat in winter, .sc-child-bag in September)
+  var CLOTHES = ["red", "yellow", "blue", "pink", "purple"];
+  // an arm in a sleeve, from the shoulder (x, y) to the hand (hx, hy)
+  function arm(x, y, hx, hy, color) {
+    var long = Math.hypot(hx - x, hy - y), turn = Math.atan2(x - hx, hy - y) * 180 / Math.PI;
+    return '<g transform="translate(' + r(x) + " " + r(y) + ") rotate(" + r(turn) + ')"><circle cx="0" cy="' + r(long) + '" r="1.4" class="sc-child-hand"/>' +
+      '<rect x="-1.5" y="-1.2" width="3" height="' + r(long + 0.6) + '" rx="1.4" class="sc-child-sleeve sc-bl-' + color + '"/></g>';
+  }
+  function face(x, y) {
+    return '<circle cx="' + r(x) + '" cy="' + r(y) + '" r="3.8" class="sc-child-skin"/>' +
+      '<path d="' + circle(x - 1.4, y + 0.3, 0.5) + circle(x + 1.4, y + 0.3, 0.5) + '" class="sc-ink"/>' +
+      '<path d="M' + r(x - 1.2) + " " + r(y + 1.7) + " q1.2 1.1 2.4 0" + '" class="sc-child-smile"/>';
+  }
+  function child(random, balloon, at, color) {   // "at": his place, else somewhere on the patch; "color": of his clothes, else any
     var x = at === undefined ? -10 + random() * 20 : at, c = CLOTHES[Math.floor(random() * CLOTHES.length)], b = CLOTHES[Math.floor(random() * 5)];
     var dress = random() < 0.5, d = random() < 0.5 ? -1 : 1;
-    var arms = balloon ? "M-3 -15 L" + r(-6 * d) + " -10 M3 -15 L" + r(6 * d) + " -19" : "M-3 -15 L-7 -21 M3 -15 L7 -21";
+    c = color || c;
+    if (b === c) { b = CLOTHES[(CLOTHES.indexOf(c) + 2) % CLOTHES.length]; }   // the hat never has the color of the jacket
     return '<g class="sc-child" transform="translate(' + r(x) + ' 0)">' +
-      '<path d="M-2 0 V-7 M2 0 V-7 ' + arms + '" class="sc-child-limb"/>' +
-      (balloon ? '<path d="M' + r(6 * d) + " -19 Q" + r(8 * d) + " -25 " + r(7 * d) + ' -31" class="sc-child-string"/>' +
-        '<ellipse cx="' + r(7 * d) + '" cy="-35" rx="3.6" ry="4.4" class="sc-bl-' + b + '"/>' : "") +
-      '<rect x="' + r(-3.5 - 3 * d) + '" y="-17" width="7" height="8" rx="1.5" class="sc-child-bag sc-bl-' + b + '"/>' +
-      (dress ? '<path d="M-2.5 -17 H2.5 L5 -6 H-5 Z" class="sc-bl-' + c + '"/>' : '<rect x="-3.5" y="-17" width="7" height="10" rx="2" class="sc-bl-' + c + '"/>') +
-      '<circle cx="0" cy="-20.5" r="3.4" class="sc-child-skin"/><path d="M-3.4 -21 Q0 -26.5 3.4 -21 Q0 -23 -3.4 -21 Z" class="sc-child-hair"/>' +
-      '<g class="sc-child-hat"><path d="M-3.8 -21 Q0 -27.4 3.8 -21 Z" class="sc-bl-' + b + '"/><circle cx="0" cy="-25.6" r="1.3" class="sc-bl-white"/></g></g>';
+      (balloon ? '<path d="M' + r(7 * d) + " -20 Q" + r(9 * d) + " -26 " + r(8 * d) + ' -32" class="sc-child-string"/>' +
+        '<ellipse cx="' + r(8 * d) + '" cy="-36" rx="3.6" ry="4.4" class="sc-bl-' + b + '"/>' : "") +
+      '<rect x="' + r(-3.5 - 3 * d) + '" y="-17.5" width="7" height="8.5" rx="1.5" class="sc-child-bag sc-bl-' + b + '"/>' +
+      '<path d="M-3.5 -9 H3.5 L3.7 -1.4 H0.4 L0 -5.5 L-0.4 -1.4 H-3.7 Z" class="sc-child-trousers"/>' +
+      '<path d="M-4.6 0 V-1 Q-4.6 -2.2 -3.2 -2.2 H-0.4 V0 Z M4.6 0 V-1 Q4.6 -2.2 3.2 -2.2 H0.4 V0 Z" class="sc-child-shoes"/>' +
+      arm(-3.1 * d, -16.4, -5.6 * d, -9.4, c) + arm(3.1 * d, -16.4, 7 * d, -21, c) +
+      (dress ? '<path d="M-2.4 -18 H2.4 Q3.9 -18 4 -16.4 L6 -5 Q0 -3.4 -6 -5 L-4 -16.4 Q-3.9 -18 -2.4 -18 Z" class="sc-bl-' + c + '"/>' +
+        '<path d="M-5.7 -6.6 Q0 -5 5.7 -6.6" class="sc-child-trim"/>' :
+        '<path d="M-2.4 -18 H2.4 Q4 -18 4 -16.4 L4.3 -7.2 H-4.3 L-4 -16.4 Q-4 -18 -2.4 -18 Z" class="sc-bl-' + c + '"/>' +
+        '<path d="M0 -17 V-7.4" class="sc-child-trim"/>') +
+      // the braids of a girl, or short hair
+      (dress ? '<path d="M-3.4 -23 Q-5.6 -20 -4.4 -16.6 M3.4 -23 Q5.6 -20 4.4 -16.6" class="sc-child-braid"/>' : "") +
+      face(0, -21.6) + '<path d="M-4 -21.6 Q-4.4 -26.2 0 -26.2 Q4.4 -26.2 4 -21.6 Q2.6 -24 0 -24 Q-2.6 -24 -4 -21.6 Z" class="sc-child-hair"/>' +
+      '<g class="sc-child-hat"><path d="M-3.4 -18.6 Q0 -16.8 3.4 -18.6 V-16.8 Q0 -15 -3.4 -16.8 Z M' + r(1.4 * d) + " -16.6 h" + r(1.9 * d) + ' v4.4 h' + r(-1.9 * d) + ' Z" class="sc-bl-' + b + '"/>' +
+      '<path d="M-4.3 -22.6 Q-4 -28 0 -28 Q4 -28 4.3 -22.6 Z" class="sc-bl-' + b + '"/><rect x="-4.7" y="-23.8" width="9.4" height="2" rx="1" class="sc-child-brim"/><circle cx="0" cy="-28.2" r="1.5" class="sc-child-brim"/></g></g>';
   }
   // sheaves of wheat standing in the stubble after the harvest
   function sheaves(random) {
@@ -394,14 +416,16 @@
     }
     return '<g class="patch patch--leaves">' + out + "</g>";
   }
-  // a child in a woolly hat, sitting on a wooden sled in the snow
+  // a child in a warm jacket, trousers, boots and a woolly hat, sitting on a wooden sled in the snow
   function sled(random, at) {
-    var x = at === undefined ? -8 + random() * 12 : at, c = CLOTHES[Math.floor(random() * 5)];
-    return '<g class="patch patch--sleds" transform="translate(' + r(x) + ' 0)"><path d="M10 -4 Q15 -2 17 -8" class="sc-sled-rope"/>' +
+    var x = at === undefined ? -8 + random() * 12 : at, c = CLOTHES[Math.floor(random() * 5)], hat = c === "red" ? "blue" : "red";
+    return '<g class="patch patch--sleds" transform="translate(' + r(x) + ' 0)"><path d="M10 -4 Q15 -2 17 -8 L6.4 -10.6" class="sc-sled-rope"/>' +
       '<path d="M-12 -1 H8 Q12 -1 11.4 -5 M-9 -1.5 V-4 M5 -1.5 V-4" class="sc-sled-runner"/><rect x="-11" y="-7" width="18" height="3" rx="1" class="sc-sled-seat"/>' +
-      '<path d="M-6 -6.5 Q-6 -15 -1.5 -15 Q3 -15 3 -6.5 Z M1 -9.6 H7.4 V-6.6 H1 Z" class="sc-bl-' + c + '"/>' +
-      '<circle cx="-1.5" cy="-18" r="3.3" class="sc-child-skin"/><path d="M-4.9 -18.4 Q-1.5 -24.4 1.9 -18.4 Z" class="sc-scarf"/>' +
-      '<circle cx="-1.5" cy="-22.8" r="1.3" class="sc-bl-white"/><path d="M-4.4 -15.2 H1.4" class="sc-sled-scarf"/></g>';
+      '<path d="M-5.6 -10.4 H4.6 Q6.6 -10.4 6.8 -8.4 L7 -6.6 H-5.6 Z" class="sc-child-trousers"/><path d="M6 -10 H8 Q9.4 -10 9.4 -8.4 V-6 H6 Z" class="sc-child-shoes"/>' +
+      '<path d="M-6.2 -7.6 L-5.4 -15 Q-5.2 -17 -3.2 -17 H0.2 Q2.2 -17 2.3 -15 L2.8 -7.6 Z" class="sc-bl-' + c + '"/>' +
+      arm(-0.6, -14.6, 5.8, -11.2, c) + face(-1.4, -20.4) +
+      '<path d="M-4.8 -17.6 Q-1.4 -15.8 2 -17.6 V-15.8 Q-1.4 -14 -4.8 -15.8 Z M-4.6 -16.4 L-9 -15.6 L-8.6 -13.8 L-4.4 -14.6 Z" class="sc-bl-yellow"/>' +
+      '<path d="M-5.7 -21.4 Q-5.4 -26.8 -1.4 -26.8 Q2.6 -26.8 2.9 -21.4 Z" class="sc-bl-' + hat + '"/><rect x="-6.1" y="-22.6" width="9.4" height="2" rx="1" class="sc-child-brim"/><circle cx="-1.4" cy="-27" r="1.5" class="sc-child-brim"/></g>';
   }
   // stooks of dried corn stalks standing in the field after the corn harvest, and a few cobs on the ground
   function corn(random) {
@@ -455,15 +479,15 @@
   var PATCHES = { snowdrops: snowdrops, blooms: blooms, puddles: puddle, sheaves: sheaves, watermelons: watermelons,
     pumpkins: pumpkins, leaves: leaves, sleds: sled, corn: corn, baskets: basket };
   function patch(random, kinds) {
-    var out = "";
+    var out = "", both = kinds.indexOf("children") >= 0;   // two children on a patch stand side by side
     kinds.forEach(function (word) {
       var kind = word.replace("?", "");
       if (kind !== word && random() >= 0.3) { return; }                         // "kind?": only on some patches
       var sparse = kind === "pumpkins" || kind === "watermelons";                // not on every patch: a field is not a garden
       if (PATCHES[kind] && !(sparse && random() < 0.45)) { out += PATCHES[kind](random); }
       if (kind === "bugs" && random() < 0.4) { out += bug(random); }          // a bee or a ladybug on some patches
-      if (kind === "children" && random() < 0.3) { out += child(random, true); }   // a child with a balloon on some patches
-      if (kind === "kids") { out += child(random, false); }                        // a child waving (use "kids?": here and there)
+      if (kind === "children" && random() < 0.3) { out += child(random, true, -9); }   // a child with a balloon on some patches
+      if (kind === "kids") { out += child(random, false, both ? 9 : undefined); }                        // a child waving (use "kids?": here and there)
     });
     return out;
   }

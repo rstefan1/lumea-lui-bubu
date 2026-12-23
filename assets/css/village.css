@@ -374,7 +374,15 @@ a:focus-visible, [tabindex]:focus-visible { outline: 5px solid var(--focus); out
 .village-road .sc-bug-ink { fill: #3b3030; }
 .village-road .sc-ladybug { fill: #e3262b; }
 .village-road .sc-ladybug-line { stroke: #3b3030; stroke-width: 0.6; }
-.village-road .sc-child-limb { fill: none; stroke: #e8b48f; stroke-width: 2; stroke-linecap: round; }
+.village-road .sc-child-trousers { fill: #3d5277; }
+.village-road .sc-child-shoes { fill: #5a3416; }
+.village-road .sc-child-hand { fill: #f3c9a6; }
+/* the sleeves have a thin darker edge, so the arms are seen in front of the jacket */
+.village-road .sc-child-sleeve { stroke: rgba(43, 42, 58, 0.28); stroke-width: 0.5; }
+.village-road .sc-child-trim { fill: none; stroke: #ffffff; stroke-width: 0.8; stroke-linecap: round; opacity: 0.85; }
+.village-road .sc-child-smile { fill: none; stroke: #7a3b2a; stroke-width: 0.6; stroke-linecap: round; }
+.village-road .sc-child-braid { fill: none; stroke: #6b4426; stroke-width: 1.8; stroke-linecap: round; }
+.village-road .sc-child-brim { fill: #ffffff; stroke: #c9d8e6; stroke-width: 0.4; }
 .village-road .sc-child-skin { fill: #f3c9a6; }
 .village-road .sc-child-hair { fill: #6b4426; }
 .village-road .sc-child-string { fill: none; stroke: #8a8f98; stroke-width: 0.6; }
@@ -392,7 +400,6 @@ a:focus-visible, [tabindex]:focus-visible { outline: 5px solid var(--focus); out
 .village-road .sc-sled-runner { fill: none; stroke: #7a4a22; stroke-width: 1.6; stroke-linecap: round; }
 .village-road .sc-sled-seat { fill: #c0392b; }
 .village-road .sc-sled-rope { fill: none; stroke: #8a8f98; stroke-width: 0.8; }
-.village-road .sc-sled-scarf { stroke: #ffd23f; stroke-width: 1.8; stroke-linecap: round; }
 .village-road .sc-corn { fill: #d9c08a; stroke: #b39461; stroke-width: 0.8; stroke-linejoin: round; }
 .village-road .sc-corn-line { fill: none; stroke: #b39461; stroke-width: 1; stroke-linecap: round; }
 .village-road .sc-cob { fill: #f2c13c; stroke: #d9a020; stroke-width: 0.6; }

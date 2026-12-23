@@ -55,8 +55,8 @@
 /* ---------- The snow on everything (the hidden shapes of assets/js/season-shapes.js) and the snowmen ---------- */
 .snow, .village-road .sc-item--snowman { display: inline; }
 .snow { fill: var(--snow); stroke: var(--snow-shade); }
-.village-road .sc-child-hat { display: inline; }      /* the children wear woolly hats ... */
-.village-road .sc-child-limb { stroke: #5f7396; }     /* ... and warm sleeves and trousers */
+.village-road .sc-child-hat { display: inline; }      /* the children wear woolly hats, scarves ... */
+.village-road .sc-child-hand { fill: #3d5277; }       /* ... and mittens */
 .village-road .sc-snowman { fill: var(--snow); stroke: var(--snow-shade); }
 .village-road .sc-sled-track { stroke: var(--snow-shade); }
 
