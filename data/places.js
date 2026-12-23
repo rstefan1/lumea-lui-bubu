@@ -34,5 +34,12 @@ window.PLACES = [
     url: "christmas/",
     color: "green",
     badge: "Nou!"
+  },
+  {
+    type: "snow-globe",
+    title: "Globul de zăpadă",
+    url: "snow-globe/",
+    color: "blue",
+    badge: "Nou!"
   }
 ];

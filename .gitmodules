@@ -6,3 +6,7 @@
 	path = christmas
 	url = https://github.com/rstefan1/bubu-christmas.git
 	branch = master
+[submodule "snow-globe"]
+	path = snow-globe
+	url = https://github.com/rstefan1/bubu-snow-globe.git
+	branch = master
