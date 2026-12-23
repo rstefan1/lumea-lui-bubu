@@ -175,17 +175,25 @@
       '<path d="M-6 -36 H8 M3 -40 L8 -36 L3 -32" class="vr-sign-arrow"/></g>';
   }
   /* ---------- Drawing everything ---------- */
-  function draw() {
+  var drawn = "";   // the sizes of the last drawing
+  function draw(again) {
     var box = village.getBoundingClientRect();
-    var width = box.width, height = village.scrollHeight;
-    var phone = width < 641;
+    var width = box.width, height = box.height;
     var places = Array.prototype.slice.call(village.querySelectorAll(".place"));
     if (!places.length) { svg.innerHTML = ""; return; }
+    var phone = places[0].offsetWidth > width * 0.6;    // a phone held upright: one building under the other (assets/css/village.css)
     var road = phone ? 34 : width < 1051 ? 42 : 50;     // usual width of the road
     var random = rng(7);
 
-    // where the road of the landscape ends, and how wide it is there
+    // the same sizes as last time (phones say "resize" every time the bar of the browser hides): nothing to draw
     var land = landscape ? landscape.getBoundingClientRect() : null;
+    var sizes = [box, land].concat(places.map(function (p) { return p.getBoundingClientRect(); })).map(function (b) {
+      return b ? [b.left, b.top - box.top, b.width, b.height].map(Math.round).join(" ") : "";
+    }).join("|");
+    if (sizes === drawn && again !== true) { return; }
+    drawn = sizes;
+
+    // where the road of the landscape ends, and how wide it is there
     var scale = land ? Math.max(land.width / PANO_W, land.height / PANO_H) : 0.8;
     var startX = land ? land.left + (land.width - PANO_W * scale) / 2 + ROAD_END_X * scale - box.left : width / 2;
     var startY = land ? land.bottom - box.top - 3 : 0;
@@ -289,8 +297,8 @@
   }
   draw();
   window.addEventListener("resize", later);
-  window.addEventListener("load", later);
-  window.addEventListener("village-mode", later);               // the mode of the page is loaded (assets/js/modes.js)                       // the pictures and the fonts change the sizes
+  window.addEventListener("load", later);                       // the pictures and the fonts change the sizes
+  window.addEventListener("village-mode", function () { draw(true); });   // the mode of the page is loaded (assets/js/modes.js)
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(later); }
   if (window.ResizeObserver) { new ResizeObserver(later).observe(village); }
 })();
