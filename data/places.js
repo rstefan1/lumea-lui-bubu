@@ -37,7 +37,7 @@ window.PLACES = [
   },
   {
     type: "snow-globe",
-    title: "Globul de zăpadă",
+    title: "Globul lui Bubu",
     url: "snow-globe/",
     color: "blue",
     badge: "Nou!"
