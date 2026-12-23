@@ -214,11 +214,15 @@ a:focus-visible, [tabindex]:focus-visible { outline: 5px solid var(--focus); out
 .village-road .vr-earth { fill: #dcc196; }
 .village-road .vr-rim { fill: none; stroke: #b98f5a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .village-road .vr-light { fill: #e8d4ab; }
-.village-road .vr-rut { fill: none; stroke: #c4a06a; stroke-width: 3; stroke-linecap: round; opacity: 0.5; }
-.village-road .vr-border-rim { fill: none; stroke: #a99a83; stroke-width: 5.6; stroke-linecap: round; }
-.village-road .vr-border-stone { fill: none; stroke: #cfc4b2; stroke-width: 3.8; stroke-linecap: round; }
-.village-road .vr-border-rim--big { stroke-width: 7; }
-.village-road .vr-border-stone--big { stroke-width: 5.2; }
+/* the wheel tracks: worn lines with a few gaps, not the same on the two sides */
+.village-road .vr-rut { fill: none; stroke: #c9a670; stroke-width: 4; stroke-linecap: round; opacity: 0.45; stroke-dasharray: 230 24 140 20 310 26; }
+.village-road .vr-rut--2 { stroke-dasharray: 150 22 280 24 190 20; }
+.village-road .vr-edge { fill: #addb84; }                /* the puffy edge of grass */
+.village-road .vr-edge-shade { fill: #8fbd62; }
+.village-road .vr-stone { fill: #cfc4b2; stroke: #a99a83; stroke-width: 1.2; }
+.village-road .vr-stone-light { fill: #e6decf; }
+.village-road .vr-slab { fill: #d9d0c1; }                /* the flat stones of the paths to the doors */
+.village-road .vr-slab-shade { fill: #b39a72; }
 .village-road .vr-pebble { fill: #c2a77a; }
 .village-road .vr-tuft { fill: none; stroke: #6aa84a; stroke-width: 2; stroke-linecap: round; }
 .village-road .vr-flower { fill: #fff; }

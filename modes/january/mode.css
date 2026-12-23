@@ -76,8 +76,12 @@
 .village-road .vr-rim { stroke: #c3ceda; }
 .village-road .vr-light { fill: #f6f8fa; }
 .village-road .vr-rut { stroke: #b9a78a; opacity: 0.6; }
-.village-road .vr-border-stone { stroke: #f6f9fb; }
-.village-road .vr-border-rim { stroke: #b3bfcc; }
+.village-road .vr-edge { fill: #ffffff; }              /* soft banks of snow along the road */
+.village-road .vr-edge-shade { fill: #bccbdb; }
+.village-road .vr-stone { fill: #dde5ec; stroke: #a9b7c6; }
+.village-road .vr-stone-light { fill: #ffffff; }
+.village-road .vr-slab { fill: #cdd7e1; }              /* the flat stones, swept clean of snow */
+.village-road .vr-slab-shade { fill: #a3b2c2; }
 .village-road .vr-pebble, .village-road .vr-flower { display: none; }
 .village-road .vr-tuft { stroke: #b3a27a; }
 .village-road .vr-shadow, .village-road .sc-shadow { fill: rgba(90, 120, 160, 0.2); }

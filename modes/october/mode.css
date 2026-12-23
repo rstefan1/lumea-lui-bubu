@@ -50,6 +50,8 @@
 .village-road .vr-yard-in { stop-color: #d6dca8; }
 .village-road .vr-yard-out { stop-color: #c8d29c; }
 .village-road .vr-tuft { stroke: #8a9a4a; }
+.village-road .vr-edge { fill: #b0b878; }
+.village-road .vr-edge-shade { fill: #929b5c; }
 .village-road .vr-flower, .village-road .sc-item--flowers, .village-road .sc-item--sunflowers { display: none; }
 
 /* ---------- The trees and the bushes: yellow, red and copper ---------- */

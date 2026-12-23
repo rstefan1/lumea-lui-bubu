@@ -46,6 +46,8 @@
 .village-road .vr-yard-in { stop-color: #dfe6b0; }
 .village-road .vr-yard-out { stop-color: #d2dca4; }
 .village-road .vr-tuft { stroke: #9aa64a; }
+.village-road .vr-edge { fill: #c0cf82; }
+.village-road .vr-edge-shade { fill: #a3b264; }
 .village-road .vr-flower--3, .village-road .sc-item--flowers { display: none; }
 
 /* ---------- The trees turning yellow and orange (the apple trees keep their ripe apples) ---------- */
