@@ -84,6 +84,17 @@
 .place .b-ball-stripe { stroke: #fffaf0; stroke-width: 2; fill: none; }
 .place .b-crate { fill: #c99a5b; stroke: #7a4a22; stroke-width: 2; }
 .place .b-crate-line { stroke: #7a4a22; stroke-width: 1.6; }
+.place .b-shingle { fill: #8d6a48; }
+.place .b-shingle-rows { stroke: #67492f; stroke-width: 1.8; stroke-dasharray: 6 1.6; fill: none; }
+.place .b-eave { stroke: #553a24; stroke-width: 4; stroke-linecap: round; }
+.place .b-finial { stroke: #6b3f1e; stroke-width: 2.4; stroke-linecap: round; }
+.place .b-post { fill: #7a4a22; }
+.place .b-railing { fill: #b47a45; }
+.place .b-frame-line { stroke: #7a4a22; stroke-width: 3; fill: none; }
+.place .b-log-end { fill: #c08a55; stroke: #7a4a22; stroke-width: 1.4; }
+.place .b-stone { fill: #b9b4a8; stroke: #8f897c; stroke-width: 1; }
+.place .b-fresco { fill: #2f6fb3; }
+.place .b-fresco-band { stroke: #b9472f; stroke-width: 2; }
 .place .b-globe-sky { fill: #79b4e2; }
 .place .b-globe-edge { fill: none; stroke: #dff1ff; stroke-width: 5; }
 .place .b-globe-cross { stroke: #5a3416; stroke-width: 2; fill: none; }

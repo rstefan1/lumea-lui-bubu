@@ -3,13 +3,13 @@
    Every game or corner of the site is one building; the order here is the order in the village.
 
      type         (required) the drawing of the building:
-                    "station"      the railway station with a train
+                    "station"      the railway station with a clock tower and a train
                     "advent"       a tall house with 24 numbered windows
                     "cabin"        a mountain cabin with a trail sign
                     "post-office"  the post office with a mailbox
                     "forest"       a little forest with a path and animal tracks (e.g. a game about tracks)
-                    "workshop"     the toy workshop, with toys in the window and a fir tree
-                    "snow-globe"   a big glass snow globe standing on a round wooden shop
+                    "workshop"     the toy workshop, a log house with toys in the window and a fir tree
+                    "snow-globe"   a big glass snow globe on a white house with painted walls
                     "house"        a simple house, for any other game (shows "icon" and "sign")
      title        (required) name shown big under the building
      description  (optional) one short line under the name

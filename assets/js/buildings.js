@@ -9,7 +9,7 @@
 
    The drawings use these classes, so the color of the building (.place--<color>) and later
    the special modes can change them: b-main / b-dark / b-light (the color of the building),
-   b-roof, b-wall, b-glass, b-wood ... (see assets/css/buildings.css).
+   b-shingle, b-wall, b-glass, b-post ... (see assets/css/buildings.css).
    They also carry the seasonal shapes of assets/js/season-shapes.js (snow on the roofs and the trees,
    lights along the roofs, ornaments on the fir trees, a red and white bow on the board): hidden, until a mode of the page shows them.
    All the texts of the drawings (GARA, the numbers of the windows) are SVG text: they grow with the drawing.
@@ -70,7 +70,89 @@
       S.dome(x - h * 0.16, base - h * 0.55, h * 0.22) + S.dome(x + h * 0.17, base - h * 0.58, h * 0.21) + S.dome(x, base - h * 0.78, h * 0.24);
   }
 
-  /* ---------- The railway station, with a train in front of it ---------- */
+  /* ---------- What the houses of Bucovina have: shingle roofs, carved posts, painted patterns ---------- */
+
+  // the outline of a high roof with the eaves turned a little outwards, from the left eave to the right one:
+  // eaves at (l, eave) and (r, eave), ridge from tl to tr at the height "top" (tl = tr: a pointed roof)
+  function roofLine(l, r, eave, tl, tr, top, steps) {
+    var left = [], right = [];
+    for (var i = 0; i <= steps; i++) {
+      var t = i / steps, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t;
+      var y = a * eave + b * (eave - (eave - top) * 0.3) + c * top;
+      left.push([a * l + b * (l + (tl - l) * 0.62) + c * tl, y]);
+      right.unshift([a * r + b * (r + (tr - r) * 0.62) + c * tr, y]);
+    }
+    return left.concat(tl === tr ? right.slice(1) : right);
+  }
+  function points(list) { return list.map(function (q) { return q[0].toFixed(1) + " " + q[1].toFixed(1); }).join(" L"); }
+
+  // the roof itself, covered with rows of wooden shingles; snow: how thick the snow of the winter months is (0: none)
+  function shingles(l, r, eave, tl, tr, top, snow) {
+    var rows = Math.max(3, Math.round((eave - top) / 9)), line = roofLine(l, r, eave, tl, tr, top, rows), d = "";
+    for (var i = 1; i < rows; i++) {
+      var a = line[i], b = line[line.length - 1 - i];
+      d += "M" + (a[0] + (i % 2) * 3).toFixed(1) + " " + a[1].toFixed(1) + " H" + b[0].toFixed(1);
+    }
+    return '<path d="M' + points(line) + ' Z" class="b-shingle"/><path d="' + d + '" class="b-shingle-rows"/>' +
+      '<path d="M' + l + " " + eave + " H" + r + '" class="b-eave"/>' + (snow ? S.line(roofLine(l, r, eave, tl, tr, top, 2), snow) : "");
+  }
+
+  // a carved wooden post of a porch at x, with two brackets under the eaves
+  function post(x, top, bottom) {
+    var m = (top + bottom) / 2;
+    return '<path d="M' + (x - 9) + " " + top + " H" + (x + 9) + " Q" + (x + 3) + " " + (top + 2) + " " + (x + 2.5) + " " + (top + 10) +
+      " V" + (m - 6) + " L" + (x + 5) + " " + m + " L" + (x + 2.5) + " " + (m + 6) + " V" + (bottom - 4) + " H" + (x + 4) + " V" + bottom +
+      " H" + (x - 4) + " V" + (bottom - 4) + " H" + (x - 2.5) + " V" + (m + 6) + " L" + (x - 5) + " " + m + " L" + (x - 2.5) + " " + (m - 6) +
+      " V" + (top + 10) + " Q" + (x - 3) + " " + (top + 2) + " " + (x - 9) + " " + top + ' Z" class="b-post"/>';
+  }
+
+  // the low fence of a porch: boards with a cut-out rhombus between them
+  function railing(x0, x1, top, bottom) {
+    var holes = "", n = Math.round((x1 - x0) / 11), w = (x1 - x0) / n, m = (top + bottom) / 2 + 1;
+    for (var i = 0; i < n; i++) {
+      var x = x0 + (i + 0.5) * w;
+      holes += "M" + (x - 2.6).toFixed(1) + " " + m + " l2.6 -4.5 l2.6 4.5 l-2.6 4.5 Z";
+    }
+    return '<rect x="' + x0 + '" y="' + top + '" width="' + (x1 - x0) + '" height="' + (bottom - top) + '" class="b-railing"/><path d="' + holes + '" class="b-dark"/>' +
+      '<rect x="' + (x0 - 1) + '" y="' + (top - 2) + '" width="' + (x1 - x0 + 2) + '" height="4" class="b-post"/>' + S.line([[x0, top - 2], [x1, top - 2]], 2.5);
+  }
+
+  // a painted band, as on the houses of Ciocanesti: a row of rhombs in the color of the building and black ones between them;
+  // from (x, y), long "length", 8 wide, to the right or (down = true) downwards
+  function pattern(x, y, length, down) {
+    var n = Math.max(1, Math.round(length / 10)), step = length / n, main = "", dark = "";
+    function rhomb(at, big, small) {
+      return down ? "M" + (x + 4) + " " + (y + at - big).toFixed(1) + " l" + small + " " + big + " l-" + small + " " + big + " l-" + small + " -" + big + " Z"
+        : "M" + (x + at - big).toFixed(1) + " " + (y + 4) + " l" + big + " -" + small + " l" + big + " " + small + " l-" + big + " " + small + " Z";
+    }
+    for (var i = 0; i < n; i++) {
+      main += rhomb((i + 0.5) * step, step * 0.42, 3.6);
+      if (i) { dark += rhomb(i * step, 1.7, 1.7); }
+    }
+    return '<path d="' + main + '" class="b-main"/><path d="' + dark + '" class="b-ink"/>';
+  }
+
+  // a small window (x, y, w, h) with a painted frame and a pointed crown over it
+  function paintedWindow(x, y, w, h, glass) {
+    var m = x + w / 2;
+    return '<path d="M' + (x - 5) + " " + (y - 3) + " H" + (m - 7) + " L" + m + " " + (y - 9) + " L" + (m + 7) + " " + (y - 3) + " H" + (x + w + 5) + " V" + (y + h + 5) + " H" + (x - 5) + ' Z" class="b-main"/>' +
+      '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" class="' + glass + '"/>' +
+      '<path d="M' + m + " " + y + " V" + (y + h) + " M" + x + " " + (y + h * 0.42) + " H" + (x + w) + '" class="b-window-bars-light"/>' +
+      S.line([[x - 5, y + h + 3], [x + w + 5, y + h + 3]], 2.5);
+  }
+
+  // the wooden point on the top of a roof
+  function finial(x, y) { return '<path d="M' + x + " " + (y + 3) + " V" + (y - 7) + '" class="b-finial"/><circle cx="' + x + '" cy="' + (y - 3) + '" r="2.4" class="b-post"/>'; }
+
+  // a foundation of river stones
+  function stones(x0, x1, base) {
+    var out = "", n = Math.round((x1 - x0) / 11), w = (x1 - x0) / n;
+    for (var i = 0; i < n; i++) { out += '<ellipse cx="' + (x0 + (i + 0.5) * w).toFixed(1) + '" cy="' + (base - 4) + '" rx="' + (w * 0.52).toFixed(1) + '" ry="' + (i % 2 ? 4.4 : 5) + '" class="b-stone"/>'; }
+    return out;
+  }
+
+  /* ---------- The railway station, with a train in front of it ----------
+     A high shingle roof, a pointed clock tower and a porch with carved posts. */
   function station(p) {
     var sleepers = "";
     for (var x = 4; x < 320; x += 20) { sleepers += '<rect x="' + x + '" y="235" width="11" height="5" class="b-sleeper"/>'; }
@@ -78,24 +160,25 @@
       // platform
       '<rect x="0" y="208" width="320" height="24" class="b-platform"/>' +
       '<rect x="0" y="208" width="320" height="3" class="b-platform-edge"/>' +
-      // the station: walls, roof, the tower with the clock
-      '<rect x="44" y="118" width="232" height="92" class="b-wall"/>' +
-      '<rect x="44" y="200" width="232" height="10" class="b-wall-base"/>' +
-      '<path d="M30 122 L62 80 L258 80 L290 122 Z" class="b-roof"/>' +
-      '<rect x="30" y="120" width="260" height="5" class="b-roof-edge"/>' +
-      S.lights([[32, 124], [288, 124]]) + S.line([[30, 122], [62, 80], [258, 80], [290, 122]], 7) +
-      '<rect x="134" y="56" width="52" height="66" class="b-wall"/>' +
-      '<path d="M126 60 L160 26 L194 60 Z" class="b-roof"/>' + S.line([[126, 60], [160, 26], [194, 60]], 6) +
-      '<circle cx="160" cy="86" r="14" class="b-clock"/>' +
-      '<path d="M160 86 V76 M160 86 L167 90" class="b-clock-hands"/>' +
+      // the station: walls with painted bands, the shingle roof, the tower with the clock
+      '<rect x="42" y="126" width="236" height="84" class="b-wall"/>' +
+      '<rect x="42" y="200" width="236" height="10" class="b-wall-base"/>' +
+      pattern(46, 135, 48) + pattern(226, 135, 48) +
+      paintedWindow(200, 160, 20, 24, "b-glass") + paintedWindow(245, 160, 20, 24, "b-glass") + paintedWindow(66, 160, 20, 24, "b-glass") +
+      '<path d="M142 210 V172 A18 18 0 0 1 178 172 V210 Z" class="b-main"/>' +
+      '<path d="M146 210 V172 A14 14 0 0 1 174 172 V210 Z" class="b-door-wood"/><path d="M160 158 V210" class="b-door-line"/>' +
+      shingles(22, 298, 130, 84, 236, 72, 6) + S.lights(roofLine(26, 294, 129, 84, 236, 72, 2)) +
+      '<rect x="135" y="58" width="50" height="70" class="b-wall"/>' + pattern(138, 113, 44) +
+      '<circle cx="160" cy="92" r="14" class="b-clock"/>' +
+      '<path d="M160 92 V82 M160 92 L167 96" class="b-clock-hands"/>' +
+      '<path d="M135 128 V62 M185 128 V62" class="b-frame-line"/>' +
+      finial(160, 12) + shingles(122, 198, 66, 160, 160, 12, 5) +
       // the board with the name
-      '<rect x="98" y="128" width="124" height="22" rx="4" class="b-board-dark"/>' +
-      boardText(160, 140, 15, p.sign || "GARA", "b-board-text--light") + S.line([[98, 128], [222, 128]], 3) + S.bow(104, 131, 0.8) +
-      // windows and the big door
-      '<path d="M200 196 V170 A14 14 0 0 1 228 170 V196 Z" class="b-glass"/>' +
-      '<path d="M238 196 V170 A14 14 0 0 1 266 170 V196 Z" class="b-glass"/>' +
-      '<path d="M146 210 V170 A14 14 0 0 1 174 170 V210 Z" class="b-dark"/>' +
-      '<path d="M58 196 V170 A14 14 0 0 1 86 170 V196 Z" class="b-glass"/>' +
+      '<rect x="98" y="130" width="124" height="22" rx="4" class="b-board-dark"/>' +
+      boardText(160, 142, 15, p.sign || "GARA", "b-board-text--light") + S.line([[98, 130], [222, 130]], 3) + S.bow(104, 133, 0.8) +
+      // the porch
+      post(48, 132, 208) + post(134, 152, 208) + post(186, 152, 208) + post(235, 132, 208) + post(274, 132, 208) +
+      railing(190, 272, 191, 208) +
       // track
       '<rect x="0" y="232" width="320" height="4" class="b-rail"/>' + sleepers +
       // the locomotive (front to the right): chimney, boiler, cab, wheels (its steam: SMOKE)
@@ -237,31 +320,29 @@
       boardText(193, 195, 10, p.sign || "PĂDUREA") + S.line([[162, 186], [224, 186]], 3) + S.bow(166, 188, 0.7);
   }
 
-  /* ---------- The toy workshop: toys in the big window and in a crate, a striped awning over it, a fir tree beside it ----------
+  /* ---------- The toy workshop: a log house with toys in the big window and in a crate, a fir tree beside it ----------
+     Crossed logs at the corners, a foundation of river stones, a high shingle roof and a porch with carved posts.
      All the year it is just the workshop of the village; in December the snow, the lights and the ornaments
      of the modes make it the workshop of Santa Claus. */
   function workshop(p) {
-    var planks = "";
-    for (var x = 74; x < 238; x += 12) { planks += '<path d="M' + x + ' 136 V232" class="b-log-line"/>'; }
-    // the awning: stripes of the color of the building and white, with a wavy edge
-    var stripes = "", edge = "M72 176";
-    for (var i = 0; i < 8; i++) {
-      var sx = 72 + i * 11;
-      stripes += '<rect x="' + sx + '" y="166" width="11" height="10" class="' + (i % 2 ? "b-paper" : "b-main") + '"/>';
-      edge += " Q" + (sx + 5.5) + " 183 " + (sx + 11) + " 176";
+    var joints = "", ends = "";
+    for (var y = 138; y < 224; y += 11) {
+      joints += "M62 " + (y + 11) + " H238 ";
+      ends += '<rect x="' + (y % 2 ? 54 : 56) + '" y="' + (y + 1) + '" width="12" height="9" rx="3.5" class="b-log-end"/><rect x="' + (y % 2 ? 234 : 232) + '" y="' + (y + 1) + '" width="12" height="9" rx="3.5" class="b-log-end"/>';
     }
-    return bush(36, 232, 14) +
-      // the chimney (its smoke: SMOKE)
-      '<rect x="196" y="70" width="16" height="36" class="b-chimney"/><rect x="193" y="68" width="22" height="6" class="b-chimney"/>' + S.line([[193, 68], [215, 68]], 3) +
-      // wooden walls, roof, a round window in the gable
-      '<rect x="62" y="136" width="176" height="96" class="b-logs"/>' + planks +
-      '<path d="M44 136 L150 60 L256 136 Z" class="b-dark"/>' +
-      '<rect x="44" y="132" width="212" height="6" class="b-roof-edge"/>' +
-      S.line([[44, 136], [150, 60], [256, 136]], 8) + S.lights([[48, 137], [150, 64], [252, 137]]) +
-      '<circle cx="150" cy="106" r="13" class="b-window-warm b-frame-wood"/><path d="M150 93 V119 M137 106 H163" class="b-window-bars"/>' +
+    return bush(30, 232, 13) +
+      // the log walls on their stones
+      '<rect x="62" y="136" width="176" height="92" class="b-logs"/><path d="' + joints + '" class="b-log-line"/>' + ends + stones(56, 172, 232) + stones(206, 244, 232) +
+      // the roof, the chimney (its smoke: SMOKE), a little gable with a round window
+      shingles(36, 264, 139, 106, 188, 76, 7) + finial(106, 76) + finial(184, 76) +
+      '<rect x="196" y="70" width="16" height="32" class="b-chimney"/><rect x="193" y="68" width="22" height="6" class="b-chimney"/>' + S.line([[193, 68], [215, 68]], 3) +
+      '<path d="M122 128 V116 L150 90 L178 116 V128 Z" class="b-gable"/><circle cx="150" cy="114" r="10" class="b-window-warm b-frame-wood"/><path d="M150 104 V124 M140 114 H160" class="b-window-bars"/>' +
+      '<path d="M112 122 L150 86 L188 122 L181 124 L150 95 L119 124 Z" class="b-dark"/>' + S.line([[112, 122], [150, 86], [188, 122]], 5) +
+      S.lights(roofLine(40, 260, 138, 106, 188, 76, 2)) +
       '<rect x="72" y="143" width="156" height="17" rx="4" class="b-board"/>' +
       boardText(150, 151.5, 9.5, p.sign || "ATELIERUL DE JUCĂRII") + S.line([[72, 143], [228, 143]], 3) + S.bow(76, 145, 0.7) +
-      // the big window with the toys: a teddy bear, a little train, a ball
+      // the big window with the toys, in a painted frame: a teddy bear, a little train, a ball
+      '<rect x="72" y="164" width="88" height="57" rx="2" class="b-paper"/>' + pattern(76, 165, 80) +
       '<rect x="78" y="176" width="76" height="40" class="b-window-warm"/>' +
       '<circle cx="89" cy="190" r="2.6" class="b-teddy"/><circle cx="99" cy="190" r="2.6" class="b-teddy"/>' +
       '<ellipse cx="94" cy="207" rx="7" ry="8" class="b-teddy"/><circle cx="94" cy="195" r="6" class="b-teddy"/>' +
@@ -272,23 +353,24 @@
       '<circle cx="112" cy="214" r="2.4" class="b-ink"/><circle cx="118" cy="214" r="2.4" class="b-ink"/>' +
       '<circle cx="126" cy="214" r="2.4" class="b-ink"/><circle cx="133" cy="214" r="2.4" class="b-ink"/>' +
       '<circle cx="145" cy="210" r="5" class="b-gold"/><path d="M140 210 H150" class="b-ball-stripe"/>' +
-      '<rect x="74" y="215" width="84" height="6" class="b-main"/>' + S.line([[74, 215], [158, 215]], 3) +
-      stripes + '<path d="' + edge + ' Z" class="b-main"/>' + S.line([[70, 166], [160, 166]], 4) +
+      '<rect x="72" y="215" width="88" height="6" class="b-main"/>' + S.line([[72, 215], [160, 215]], 3) +
       // the door and a small window
-      '<rect x="174" y="170" width="30" height="62" rx="3" class="b-door-wood"/><circle cx="198" cy="203" r="2" class="b-gold"/>' +
-      '<rect x="212" y="176" width="20" height="24" class="b-window-warm"/><path d="M222 176 V200 M212 188 H232" class="b-window-bars"/>' +
+      '<rect x="172" y="168" width="34" height="64" rx="3" class="b-main"/><rect x="175" y="171" width="28" height="61" rx="2" class="b-door-wood"/>' +
+      '<path d="M189 176 L198 189 L189 202 L180 189 Z" class="b-gable"/><path d="M180 208 H198 M180 214 H198 M180 220 H198" class="b-door-line"/><circle cx="199" cy="204" r="2" class="b-gold"/>' +
+      paintedWindow(212, 180, 14, 20, "b-window-warm") +
+      // the porch
+      post(66, 160, 232) + post(166, 160, 232) + post(236, 160, 232) +
       // a wooden crate of toys by the wall, and the fir tree
-      '<circle cx="245" cy="208" r="6" class="b-toy-red"/><circle cx="256" cy="207" r="5.5" class="b-toy-blue"/>' +
-      '<rect x="236" y="210" width="28" height="22" class="b-crate"/><path d="M236 217 H264 M236 225 H264" class="b-crate-line"/>' +
-      S.line([[236, 210], [264, 210]], 3) +
-      pine(292, 232, 92);
+      '<circle cx="253" cy="208" r="6" class="b-toy-red"/><circle cx="264" cy="207" r="5.5" class="b-toy-blue"/>' +
+      '<rect x="244" y="210" width="28" height="22" class="b-crate"/><path d="M244 217 H272 M244 225 H272" class="b-crate-line"/>' +
+      S.line([[244, 210], [272, 210]], 3) +
+      pine(298, 232, 92);
   }
 
-  /* ---------- The snow globe: a big glass globe with a village on a hill, standing on a round wooden shop ----------
+  /* ---------- The snow globe: a big glass globe on a white house with painted walls, as in Ciocanesti ----------
+     In the glass: a village on a hill, with a painted church like the one of Voronet.
      The snow in the glass is there all the year; the modes put theirs only on the shop and on the trees outside. */
   function snowGlobe(p) {
-    var planks = "";
-    for (var x = 96; x < 236; x += 12) { planks += '<path d="M' + x + ' 162 V232" class="b-log-line"/>'; }
     // a fir tree in the glass, with snow on its top
     function fir(x, base, h) {
       return '<path d="M' + (x - h * 0.3) + " " + base + " L" + x + " " + (base - h) + " L" + (x + h * 0.3) + " " + base + ' Z" class="b-pine"/>' +
@@ -300,33 +382,32 @@
         '<rect x="' + (x - 3) + '" y="' + (base - 8) + '" width="6" height="6" class="b-gold"/>' +
         '<path d="M' + (x - 13) + " " + (base - 10) + " L" + x + " " + (base - 22) + " L" + (x + 13) + " " + (base - 10) + ' Z" class="b-snowcap b-snow-edge"/>';
     }
-    var flakes = [[112, 60, 2.6], [124, 38, 2.2], [136, 56, 2], [146, 24, 2.4], [168, 18, 2], [184, 34, 2.6], [196, 56, 2.2], [208, 72, 2.6],
-      [102, 82, 2.2], [120, 78, 2], [190, 76, 2], [218, 92, 2], [128, 20, 1.8], [206, 44, 1.8]].map(function (f) {
+    var flakes = [[112, 60, 2.6], [124, 38, 2.2], [136, 56, 2], [146, 24, 2.4], [177, 20, 2], [184, 34, 2.6], [196, 56, 2.2], [208, 72, 2.6],
+      [102, 82, 2.2], [120, 78, 2], [190, 76, 2], [218, 92, 2], [133, 28, 1.8], [206, 44, 1.8]].map(function (f) {
       return '<circle cx="' + f[0] + '" cy="' + f[1] + '" r="' + f[2] + '" class="b-snowcap"/>';
     }).join("");
     return pine(34, 232, 92) + bush(284, 232, 15) +
       // the glass, the hill, the church on its top, the houses and the fir trees
       '<circle cx="160" cy="84" r="74" class="b-globe-sky"/>' +
       '<path d="M91.5 112 Q124 88 160 86 Q196 88 228.5 112 A74 74 0 0 1 91.5 112 Z" class="b-snowcap b-snow-edge"/>' +
-      '<rect x="156" y="66" width="28" height="22" class="b-wall"/>' +
-      '<path d="M152 68 L160 54 H180 L188 68 Z" class="b-roof-wood"/>' +
-      '<rect x="142" y="50" width="15" height="38" class="b-wall"/><path d="M138 52 L149.5 33 L161 52 Z" class="b-roof-wood"/>' +
-      '<path d="M149.5 34 V23 M145.5 27 H153.5" class="b-globe-cross"/>' +
-      '<path d="M146 88 V80 A3.5 3.5 0 0 1 153 80 V88 Z" class="b-door-wood"/><rect x="147" y="58" width="5" height="8" rx="2.5" class="b-gold"/>' +
-      '<rect x="163" y="73" width="5" height="9" rx="2.5" class="b-gold"/><rect x="173" y="73" width="5" height="9" rx="2.5" class="b-gold"/>' +
+      '<rect x="136" y="70" width="50" height="20" class="b-wall"/><path d="M139 90 V82 a4 4 0 0 1 8 0 V90 Z M150 90 V82 a4 4 0 0 1 8 0 V90 Z M172 90 V82 a4 4 0 0 1 8 0 V90 Z" class="b-fresco"/>' +
+      '<path d="M161 90 V83 a4 4 0 0 1 8 0 V90 Z" class="b-door-wood"/><path d="M136 75 H186" class="b-fresco-band"/>' +
+      '<rect x="153" y="38" width="16" height="18" class="b-wall"/><path d="M158 54 V45 a3 3 0 0 1 6 0 V54 Z" class="b-fresco"/>' +
+      '<path d="M122 73 Q138 66 146 51 H176 Q184 66 200 73 Z" class="b-roof-wood"/><path d="M147 41 Q157 36 161 23 Q165 36 175 41 Z" class="b-roof-wood"/>' +
+      '<path d="M161 24 V14.5 M157.5 18 H164.5" class="b-globe-cross"/>' +
       fir(119, 106, 30) + fir(206, 108, 32) + cottage(137, 120) + cottage(184, 118) + fir(161, 128, 24) + flakes +
       '<circle cx="160" cy="84" r="74" class="b-globe-edge"/>' +
-      // the shop: roof, wooden walls, board, windows and door
-      '<rect x="84" y="160" width="152" height="72" class="b-logs"/>' + planks +
-      '<path d="M108 138 Q160 146 212 138 L250 164 H70 Z" class="b-dark"/><rect x="70" y="161" width="180" height="5" class="b-roof-edge"/>' +
-      S.line([[70, 164], [106, 139]], 6) + S.line([[214, 139], [250, 164]], 6) + S.lights([[74, 161], [108, 137], [160, 141], [212, 137], [246, 161]]) +
-      '<rect x="91" y="169" width="138" height="17" rx="4" class="b-board"/>' +
-      boardText(160, 177.5, 11, p.sign || "GLOBUL DE ZĂPADĂ") + S.line([[91, 169], [229, 169]], 3) + S.bow(95, 171, 0.7) +
-      '<rect x="100" y="194" width="30" height="24" class="b-window-warm"/><path d="M115 194 V218 M100 206 H130" class="b-window-bars"/>' +
-      '<rect x="190" y="194" width="30" height="24" class="b-window-warm"/><path d="M205 194 V218 M190 206 H220" class="b-window-bars"/>' +
-      '<rect x="96" y="218" width="38" height="5" class="b-main"/><rect x="186" y="218" width="38" height="5" class="b-main"/>' +
-      S.line([[96, 218], [134, 218]], 3) + S.line([[186, 218], [224, 218]], 3) +
-      '<path d="M146 232 V204 A14 14 0 0 1 174 204 V232 Z" class="b-door"/><circle cx="168" cy="215" r="2" class="b-gold"/>';
+      // the shop: white walls with painted bands, shingle roof, board, windows and door
+      '<rect x="82" y="160" width="156" height="72" class="b-paper"/>' + stones(82, 144, 232) + stones(176, 238, 232) +
+      shingles(62, 258, 164, 110, 210, 138, 0) + S.line(roofLine(62, 110, 164, 110, 110, 138, 2).slice(0, 3), 5) + S.line([[210, 138], [230, 154], [258, 164]], 5) +
+      S.lights([[66, 162], [90, 153], [110, 138], [160, 142], [210, 138], [230, 153], [254, 162]]) +
+      '<rect x="91" y="168" width="138" height="17" rx="4" class="b-board"/>' +
+      boardText(160, 176.5, 11, p.sign || "GLOBUL DE ZĂPADĂ") + S.line([[91, 168], [229, 168]], 3) + S.bow(95, 170, 0.7) +
+      pattern(92, 188, 40, true) + pattern(220, 188, 40, true) + pattern(133, 188, 40, true) + pattern(179, 188, 40, true) +
+      paintedWindow(108, 198, 17, 18, "b-window-warm") + paintedWindow(195, 198, 17, 18, "b-window-warm") +
+      '<path d="M143 232 V204 A17 17 0 0 1 177 204 V232 Z" class="b-main"/><path d="M147 232 V204 A13 13 0 0 1 173 204 V232 Z" class="b-door-wood"/>' +
+      '<path d="M160 198 L167 208 L160 218 L153 208 Z" class="b-gable"/><circle cx="169" cy="217" r="1.8" class="b-gold"/>' +
+      post(86, 166, 232) + post(234, 166, 232);
   }
 
   var DRAW = { station: station, advent: advent, cabin: cabin, "post-office": postOffice, house: house, forest: forest, workshop: workshop, "snow-globe": snowGlobe };
