@@ -25,6 +25,9 @@
   /* the star on the top of every fir tree */
   --tree-star: #ffd23f;
 
+  /* the light in the windows of the buildings and of the houses */
+  --window-light: #ffe08a;
+
   /* the band at the very bottom of the page, under the fence (the text on it is white) */
   --footer: #a8262f;
 }
@@ -39,6 +42,9 @@
 .bulb--4 { fill: var(--light-4); }
 .tree-star { fill: var(--tree-star); }
 .lights__wire { stroke: #2f4f3a; }
+
+/* ---------- Warm light in all the windows ---------- */
+.place .b-glass, .village-road .sc-house-window { fill: var(--window-light); }
 
 /* ---------- Garlands of lights under the entrance sign and under the board of every game ----------
    (a picture repeated along the board: the wire, and four bulbs in the colors of the settings; they do not blink,
