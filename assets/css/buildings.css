@@ -84,6 +84,10 @@
 .place .b-ball-stripe { stroke: #fffaf0; stroke-width: 2; fill: none; }
 .place .b-crate { fill: #c99a5b; stroke: #7a4a22; stroke-width: 2; }
 .place .b-crate-line { stroke: #7a4a22; stroke-width: 1.6; }
+.place .b-globe-sky { fill: #79b4e2; }
+.place .b-globe-edge { fill: none; stroke: #dff1ff; stroke-width: 5; }
+.place .b-globe-cross { stroke: #5a3416; stroke-width: 2; fill: none; }
+.place .b-snow-edge { stroke: #c9dcec; stroke-width: 1; }
 
 /* ---------- The card ---------- */
 .place {

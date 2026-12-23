@@ -284,7 +284,52 @@
       pine(292, 232, 92);
   }
 
-  var DRAW = { station: station, advent: advent, cabin: cabin, "post-office": postOffice, house: house, forest: forest, workshop: workshop };
+  /* ---------- The snow globe: a big glass globe with a village on a hill, standing on a round wooden shop ----------
+     The snow in the glass is there all the year; the modes put theirs only on the shop and on the trees outside. */
+  function snowGlobe(p) {
+    var planks = "";
+    for (var x = 96; x < 236; x += 12) { planks += '<path d="M' + x + ' 162 V232" class="b-log-line"/>'; }
+    // a fir tree in the glass, with snow on its top
+    function fir(x, base, h) {
+      return '<path d="M' + (x - h * 0.3) + " " + base + " L" + x + " " + (base - h) + " L" + (x + h * 0.3) + " " + base + ' Z" class="b-pine"/>' +
+        '<path d="M' + (x - h * 0.13) + " " + (base - h * 0.56) + " L" + x + " " + (base - h) + " L" + (x + h * 0.13) + " " + (base - h * 0.56) + ' Z" class="b-snowcap"/>';
+    }
+    // a little house in the glass
+    function cottage(x, base) {
+      return '<rect x="' + (x - 9) + '" y="' + (base - 11) + '" width="18" height="11" class="b-gable"/>' +
+        '<rect x="' + (x - 3) + '" y="' + (base - 8) + '" width="6" height="6" class="b-gold"/>' +
+        '<path d="M' + (x - 13) + " " + (base - 10) + " L" + x + " " + (base - 22) + " L" + (x + 13) + " " + (base - 10) + ' Z" class="b-snowcap b-snow-edge"/>';
+    }
+    var flakes = [[112, 60, 2.6], [124, 38, 2.2], [136, 56, 2], [146, 24, 2.4], [168, 18, 2], [184, 34, 2.6], [196, 56, 2.2], [208, 72, 2.6],
+      [102, 82, 2.2], [120, 78, 2], [190, 76, 2], [218, 92, 2], [128, 20, 1.8], [206, 44, 1.8]].map(function (f) {
+      return '<circle cx="' + f[0] + '" cy="' + f[1] + '" r="' + f[2] + '" class="b-snowcap"/>';
+    }).join("");
+    return pine(34, 232, 92) + bush(284, 232, 15) +
+      // the glass, the hill, the church on its top, the houses and the fir trees
+      '<circle cx="160" cy="84" r="74" class="b-globe-sky"/>' +
+      '<path d="M91.5 112 Q124 88 160 86 Q196 88 228.5 112 A74 74 0 0 1 91.5 112 Z" class="b-snowcap b-snow-edge"/>' +
+      '<rect x="156" y="66" width="28" height="22" class="b-wall"/>' +
+      '<path d="M152 68 L160 54 H180 L188 68 Z" class="b-roof-wood"/>' +
+      '<rect x="142" y="50" width="15" height="38" class="b-wall"/><path d="M138 52 L149.5 33 L161 52 Z" class="b-roof-wood"/>' +
+      '<path d="M149.5 34 V23 M145.5 27 H153.5" class="b-globe-cross"/>' +
+      '<path d="M146 88 V80 A3.5 3.5 0 0 1 153 80 V88 Z" class="b-door-wood"/><rect x="147" y="58" width="5" height="8" rx="2.5" class="b-gold"/>' +
+      '<rect x="163" y="73" width="5" height="9" rx="2.5" class="b-gold"/><rect x="173" y="73" width="5" height="9" rx="2.5" class="b-gold"/>' +
+      fir(119, 106, 30) + fir(206, 108, 32) + cottage(137, 120) + cottage(184, 118) + fir(161, 128, 24) + flakes +
+      '<circle cx="160" cy="84" r="74" class="b-globe-edge"/>' +
+      // the shop: roof, wooden walls, board, windows and door
+      '<rect x="84" y="160" width="152" height="72" class="b-logs"/>' + planks +
+      '<path d="M108 138 Q160 146 212 138 L250 164 H70 Z" class="b-dark"/><rect x="70" y="161" width="180" height="5" class="b-roof-edge"/>' +
+      S.line([[70, 164], [106, 139]], 6) + S.line([[214, 139], [250, 164]], 6) + S.lights([[74, 161], [108, 137], [160, 141], [212, 137], [246, 161]]) +
+      '<rect x="91" y="169" width="138" height="17" rx="4" class="b-board"/>' +
+      boardText(160, 177.5, 11, p.sign || "GLOBUL DE ZĂPADĂ") + S.line([[91, 169], [229, 169]], 3) + S.bow(95, 171, 0.7) +
+      '<rect x="100" y="194" width="30" height="24" class="b-window-warm"/><path d="M115 194 V218 M100 206 H130" class="b-window-bars"/>' +
+      '<rect x="190" y="194" width="30" height="24" class="b-window-warm"/><path d="M205 194 V218 M190 206 H220" class="b-window-bars"/>' +
+      '<rect x="96" y="218" width="38" height="5" class="b-main"/><rect x="186" y="218" width="38" height="5" class="b-main"/>' +
+      S.line([[96, 218], [134, 218]], 3) + S.line([[186, 218], [224, 218]], 3) +
+      '<path d="M146 232 V204 A14 14 0 0 1 174 204 V232 Z" class="b-door"/><circle cx="168" cy="215" r="2" class="b-gold"/>';
+  }
+
+  var DRAW = { station: station, advent: advent, cabin: cabin, "post-office": postOffice, house: house, forest: forest, workshop: workshop, "snow-globe": snowGlobe };
 
   // where the door is, when it is not in the middle (160): the path of the road ends there (assets/js/road.js)
   var DOOR = { workshop: 189 };
