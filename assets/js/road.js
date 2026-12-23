@@ -132,7 +132,7 @@
     // little stones along the edges, only on some stretches of the road
     var stones = ["", ""], tufts = "", flowers = "";
     [left, right].forEach(function (edge, side) {
-      for (var i = 0; i < edge.length; i += 2) {
+      for (var i = 0; i < edge.length; i += 4) {
         if (!opts.border && Math.sin(pts[i].s / 95 + opts.phase * 3 + side * 2) < 0.6) { continue; }   // the paths to the doors: stones all along
         var e = edge[i];
         stones[Math.floor(random() * 2)] += "M" + r(e[0]) + " " + r(e[1]) + "h" + r(0.8 + random() * 1.6);
@@ -153,7 +153,7 @@
         " M" + r(x) + " " + r(y) + " q2 -" + r(h * 0.5) + " 4 -" + r(h * 0.75);
     }
     [left, right].forEach(function (edge) {
-      for (var j = 4 + Math.floor(random() * 6); j < edge.length - 4; j += 10 + Math.floor(random() * 10)) {
+      for (var j = 4 + Math.floor(random() * 6); j < edge.length - 4; j += 22 + Math.floor(random() * 18)) {
         var e = edge[j], n = 2 + Math.floor(random() * 2);
         for (var t = 0; t < n; t++) { tuft(e[0] + (t - 1) * 5, e[1] + 2 + (t % 2) * 2, 7 + random() * 5); }
         if (random() < 0.35) {
@@ -163,7 +163,7 @@
     });
     // and a tuft in the middle of the road, now and then (only on the main road)
     if (opts.ruts) {
-      for (var m = 18; m < pts.length - 6; m += 22 + Math.floor(random() * 14)) { tuft(pts[m].x, pts[m].y + 3, 6 + random() * 3); }
+      for (var m = 18; m < pts.length - 6; m += 46 + Math.floor(random() * 26)) { tuft(pts[m].x, pts[m].y + 3, 6 + random() * 3); }
     }
     return out + (tufts ? '<path d="' + tufts + '" class="vr-tuft"/>' : "") + flowers;
   }
