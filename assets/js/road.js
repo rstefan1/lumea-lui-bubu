@@ -13,7 +13,9 @@
        haystacks and fir trees next to the games; the rest of the village under the last game).
    On phones held upright the road winds along the free side of the buildings.
 
-   It is drawn again only when the screen changes (rotating the phone, another window size);
+   Under everything: a soft light with rays behind every game that can be played.
+
+   It is drawn again only when the sizes really change (rotating the phone, another window size);
    nothing in it moves, so it costs nothing afterwards.
    ===================================================================== */
 (function () {
@@ -174,6 +176,20 @@
       (window.SEASON_SHAPES ? window.SEASON_SHAPES.line([[-14, -44], [10, -44], [16, -39]], 3) : "") +
       '<path d="M-6 -36 H8 M3 -40 L8 -36 L3 -32" class="vr-sign-arrow"/></g>';
   }
+
+  /* The light behind a game: a soft round glow with rays, so the eye goes first to the games.
+     It is part of the drawing and does not turn: big things that move are slow on old tablets. */
+  var GLOW_COLORS = '<defs><radialGradient id="vr-glow"><stop offset="0.35" class="vr-glow-in"/><stop offset="1" class="vr-glow-out"/></radialGradient>' +
+    '<radialGradient id="vr-rays" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset="0.45" class="vr-rays-in"/><stop offset="1" class="vr-rays-out"/></radialGradient></defs>';
+  function glow(x, y, size) {
+    var rays = "", n = 18;
+    for (var i = 0; i < n; i++) {
+      var a = (i + 0.5) / n * 2 * Math.PI, w = 0.075;
+      rays += "M0 0L" + r(100 * Math.cos(a - w)) + " " + r(100 * Math.sin(a - w)) + "L" + r(100 * Math.cos(a + w)) + " " + r(100 * Math.sin(a + w)) + "Z";
+    }
+    return '<g transform="translate(' + r(x) + " " + r(y) + ") scale(" + r(size) / 100 + ')"><circle r="86" fill="url(#vr-glow)"/><path d="' + rays + '" fill="url(#vr-rays)"/></g>';
+  }
+
   /* ---------- Drawing everything ---------- */
   var drawn = "";   // the sizes of the last drawing
   function draw(again) {
@@ -271,6 +287,20 @@
       blocks.push({ x: sx - 26, y: sy - 50, w: 52, h: 54 });
     });
 
+    // the light behind the games that can be played (under the trees, the paths and the road)
+    var light = "";
+    places.forEach(function (place) {
+      if (!place.href) { return; }
+      var b = rel(place.querySelector(".place__svg"), 0);
+      light += glow(b.x + b.w / 2, b.y + b.h * 0.56, b.w * 0.68);
+    });
+    if (light) { light = GLOW_COLORS + light; }
+
+    // wide screens: the first building stands on the hill of the landscape, next to the sign;
+    // the fields and the things of the village start only where the landscape ends
+    var top = Math.max(0, startY);
+    if (top) { blocks.push({ x: 0, y: 0, w: width, h: top + 6 }); }
+
     // the life of the village in the free places (assets/js/scenery.js): fields behind everything, things in front
     if (window.VILLAGE_SCENERY) {
       // where the games end: under it, the rest of the village (houses, the windmill, the ponds ...)
@@ -280,7 +310,7 @@
       // behind every game: trees and patches of the season in the background, so the month is seen right away
       var behind = window.VILLAGE_SCENERY.behind({ width: width, lines: lines, random: rng(13),
         scenes: places.map(function (place) { var b = rel(place.querySelector(".place__svg"), 0); return { x: b.x, y: b.y, w: b.w }; }) });
-      html = scenery.back + html.slice(0, behindAt) + '<g class="vr-scenery vr-behind">' + behind + "</g>" + html.slice(behindAt) +
+      html = scenery.back + light + html.slice(0, behindAt) + '<g class="vr-scenery vr-behind">' + behind + "</g>" + html.slice(behindAt) +
         '<g class="vr-scenery">' + scenery.front + "</g>";
     }
 

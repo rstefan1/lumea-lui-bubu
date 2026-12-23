@@ -2,9 +2,9 @@
    assets/js/buildings.js – draws the BUILDINGS of the village from data/places.js.
 
    Every building is one card in the street:
-     .place__scene   the drawing (SVG, 320 x 240, the ground is at the bottom), and a ribbon ("Nou!")
+     .place__scene   the drawing (SVG, 320 x 240, the ground is at the bottom) and the smoke over its chimney
      .place__info    the name of the game, one line about it and the "Intră" button,
-                     on a notice board with two posts (.place__posts)
+                     on a notice board with two posts (.place__posts) and a ribbon ("Nou!")
    With an url the whole card is a link (<a>); without one it is a <div> with "În curând".
 
    The drawings use these classes, so the color of the building (.place--<color>) and later
@@ -98,8 +98,7 @@
       '<path d="M58 196 V170 A14 14 0 0 1 86 170 V196 Z" class="b-glass"/>' +
       // track
       '<rect x="0" y="232" width="320" height="4" class="b-rail"/>' + sleepers +
-      // the locomotive (front to the right): steam, chimney, boiler, cab, wheels
-      '<circle cx="80" cy="128" r="11" class="b-steam b-puff b-puff--3"/><circle cx="96" cy="140" r="9" class="b-steam b-puff b-puff--2"/><circle cx="108" cy="153" r="7" class="b-steam b-puff"/>' +
+      // the locomotive (front to the right): chimney, boiler, cab, wheels (its steam: SMOKE)
       '<path d="M100 186 L102 168 L96 163 L118 163 L112 168 L114 186 Z" class="b-ink"/>' +
       '<path d="M74 186 Q83 172 92 186 Z" class="b-gold"/>' +
       '<rect x="52" y="184" width="72" height="30" rx="8" class="b-main"/>' +
@@ -252,8 +251,7 @@
       edge += " Q" + (sx + 5.5) + " 183 " + (sx + 11) + " 176";
     }
     return bush(36, 232, 14) +
-      // smoke from the chimney (stands still)
-      '<circle cx="205" cy="62" r="6" class="b-steam"/><circle cx="213" cy="49" r="8" class="b-steam"/><circle cx="226" cy="36" r="10" class="b-steam"/>' +
+      // the chimney (its smoke: SMOKE)
       '<rect x="196" y="70" width="16" height="36" class="b-chimney"/><rect x="193" y="68" width="22" height="6" class="b-chimney"/>' + S.line([[193, 68], [215, 68]], 3) +
       // wooden walls, roof, a round window in the gable
       '<rect x="62" y="136" width="176" height="96" class="b-logs"/>' + planks +
@@ -288,6 +286,22 @@
 
   var DRAW = { station: station, advent: advent, cabin: cabin, "post-office": postOffice, house: house, forest: forest, workshop: workshop };
 
+  // where the door is, when it is not in the middle (160): the path of the road ends there (assets/js/road.js)
+  var DOOR = { workshop: 189 };
+
+  /* The smoke over a chimney: three puffs, [x, y, radius] in the units of the drawing, from the chimney up.
+     They are not in the SVG: there every step of their movement would paint the whole building again;
+     as small elements over it, only the graphics card moves them. With "reduce motion" they stand still, like here. */
+  var SMOKE = { station: [[106, 156, 6], [97, 147, 8], [84, 139, 10]], workshop: [[205, 60, 6], [213, 47, 8], [226, 33, 10]] };
+  function smoke(type) {
+    return (SMOKE[type] || []).map(function (c, i) {
+      return '<i class="puff puff--' + (i + 1) + '" style="left:' + ((c[0] - c[2]) / 3.2).toFixed(2) + "%;top:" + ((c[1] - c[2]) / 2.4).toFixed(2) +
+        "%;width:" + (c[2] / 1.6).toFixed(2) + "%;height:" + (c[2] / 1.2).toFixed(2) + '%"></i>';
+    }).join("");
+  }
+
+  var ARROW = '<svg class="place__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12H19M12.5 5.5L19 12L12.5 18.5"/></svg>';
+
   function card(p, index) {
     var color = COLORS.indexOf(p.color) >= 0 ? p.color : "red";
     var draw = DRAW[p.type] || house;
@@ -297,15 +311,15 @@
     // The first one is on the right, because the entrance sign of the village stands on the left.
     var side = index % 2 ? " place--left" : " place--right";
     return "<" + tag + ' class="place place--' + color + " place--" + (DRAW[p.type] ? p.type : "house") + side + (open ? "" : " place--soon") + '"' +
-      (open ? ' href="' + esc(p.url) + '"' : "") + ">" +
-      '<span class="place__scene">' +
-        '<svg class="place__svg" viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' + draw(p) + "</svg>" +
-        (p.badge ? '<span class="place__badge">' + esc(p.badge) + "</span>" : "") +
-      "</span>" +
+      (open ? ' href="' + esc(p.url) + '"' : "") + ' data-door="' + (DOOR[p.type] || 160) + '">' +
+      '<span class="place__scene"><span class="place__drawing">' +
+        '<svg class="place__svg" viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' + draw(p) + "</svg>" + smoke(p.type) +
+      "</span></span>" +
       '<span class="place__info">' +
+        (p.badge ? '<span class="place__badge">' + esc(p.badge) + "</span>" : "") +
         '<span class="place__title">' + esc(p.title) + "</span>" +
         (p.description ? '<span class="place__desc">' + esc(p.description) + "</span>" : "") +
-        '<span class="place__btn">' + (open ? "Intră ➜" : "În curând") + "</span>" +
+        '<span class="place__btn">' + (open ? "Intră" + ARROW : "În curând") + "</span>" +
         '<span class="place__posts" aria-hidden="true"></span>' +
       "</span>" +
       "</" + tag + ">";

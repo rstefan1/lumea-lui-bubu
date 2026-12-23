@@ -23,9 +23,10 @@
   --road: #efe4cf;
   --road-edge: #d9c7a5;
   --focus: #ffb703;
-  /* height of the landscape at the top (sky + hills): it follows the height of the screen,
-     so the first row of buildings is seen right away, without scrolling */
-  --land-h: clamp(290px, 40vh, 360px);
+  /* height of the landscape at the top (sky + hills) and width of the drawing of a building: they follow
+     the height of the screen, so the first games are seen right away, with their buttons, without scrolling */
+  --land-h: clamp(290px, 40vh, 430px);
+  --building: clamp(300px, 47vh, 460px);
 }
 
 * { box-sizing: border-box; }
@@ -164,6 +165,10 @@ a:focus-visible, [tabindex]:focus-visible { outline: 5px solid var(--focus); out
 .village-road { position: absolute; left: 0; top: 0; width: 100%; z-index: 0; pointer-events: none; overflow: visible; }
 /* the things of the village are a little paler than the buildings of the games */
 .village-road .vr-scenery { opacity: 0.82; }
+.village-road .vr-glow-in { stop-color: #fff6c8; stop-opacity: 0.85; }
+.village-road .vr-glow-out { stop-color: #fff6c8; stop-opacity: 0; }
+.village-road .vr-rays-in { stop-color: #ffe06e; stop-opacity: 0.5; }
+.village-road .vr-rays-out { stop-color: #ffe06e; stop-opacity: 0; }
 .village-road .vr-shadow { fill: rgba(60, 80, 30, 0.22); }
 .village-road .vr-sign-post { fill: #8a5a32; }
 .village-road .vr-sign-board { stroke: #fffaf0; stroke-width: 2; stroke-linejoin: round; }
@@ -439,7 +444,7 @@ a:focus-visible, [tabindex]:focus-visible { outline: 5px solid var(--focus); out
 
 /* ---------- Phones held upright ---------- */
 @media (max-width: 600px) {
-  :root { --land-h: 300px; }
+  :root { --land-h: clamp(250px, 33vh, 300px); --building: 320px; }
   body { font-size: 17px; }
   .landscape__sun { width: 56px; height: 56px; right: 6%; top: 16px; }
   .sign__bubu { right: -6px; top: -58px; }
@@ -449,7 +454,7 @@ a:focus-visible, [tabindex]:focus-visible { outline: 5px solid var(--focus); out
 /* ---------- Phones turned sideways: a short screen, so a small sign on the left
    and the first buildings visible without scrolling ---------- */
 @media (orientation: landscape) and (max-height: 520px) {
-  :root { --land-h: 190px; }
+  :root { --land-h: 190px; --building: clamp(180px, 58vh, 250px); }
   .landscape__sun { width: 46px; height: 46px; top: 8px; }
   .entrance { justify-content: flex-start; padding-left: 6vw; }
   .sign__title { font-size: 1.7rem; }

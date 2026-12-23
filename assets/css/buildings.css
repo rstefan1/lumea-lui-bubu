@@ -93,40 +93,29 @@
 }
 .place:focus-visible { outline: 5px solid var(--focus); outline-offset: -5px; border-radius: 18px; }
 /* the drawing; a little path leads from the country road to its door (assets/js/road.js) */
-.place__scene { position: relative; display: flex; justify-content: center; padding: 0 8px; }
-.place__svg { display: block; width: 100%; max-width: 380px; height: auto; aspect-ratio: 320 / 240; overflow: visible; }
-.place__svg { transition: transform 0.2s ease; transform-origin: 50% 100%; }
-@media (hover: hover) { a.place:hover .place__svg { transform: translateY(-4px) scale(1.02); } }
+.place__scene { display: flex; justify-content: center; padding: 0 8px; }
+.place__drawing {
+  position: relative; display: block; width: 100%; max-width: var(--building);   /* --building: assets/css/village.css */
+  transition: transform 0.2s ease; transform-origin: 50% 100%;
+}
+.place__svg { display: block; width: 100%; height: auto; aspect-ratio: 320 / 240; overflow: visible; }
+@media (hover: hover) { a.place:hover .place__drawing { transform: translateY(-4px) scale(1.02); } }
+a.place:active .place__drawing { transform: scale(0.98); }
 
 /* a game that can be played stands out from the village, so the eye goes to it first:
-   - rays of sun turning slowly behind the drawing (a big, soft picture; only transform moves)
-   - a white edge around the drawing, like a sticker on the page (a static filter: drawn once)
-   - the steam of the train rises from the chimney (.b-puff) (only transform / opacity)
-   With "reduce motion" the rays and the steam stand still. */
-a.place .place__scene::before {
-  content: ""; position: absolute; z-index: -1; left: 50%; top: 52%;
-  width: min(150%, 560px); aspect-ratio: 1; margin-left: calc(min(150%, 560px) / -2); translate: 0 -50%;
-  border-radius: 50%; pointer-events: none;
-  background:
-    radial-gradient(closest-side, rgba(255, 246, 200, 0.75), rgba(255, 236, 160, 0.35) 45%, rgba(255, 236, 160, 0) 100%),
-    repeating-conic-gradient(rgba(255, 224, 110, 0.55) 0 7deg, rgba(255, 224, 110, 0) 7deg 18deg);
-  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent 100%);
-  mask: radial-gradient(closest-side, #000 30%, transparent 100%);
-  animation: place-rays 60s linear infinite;
-}
-@keyframes place-rays { to { transform: rotate(1turn); } }
+   - a soft light with rays behind it (drawn by assets/js/road.js, it stands still)
+   - a white edge around the drawing, like a sticker on the page (a static filter: drawn once,
+     because nothing inside the drawing moves)
+   - the smoke over the chimney swells and shrinks (.puff) (only transform) */
 a.place .place__svg {
   filter: drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff)
     drop-shadow(0 10px 12px rgba(43, 42, 58, 0.25));
 }
-a.place .b-puff { transform-box: fill-box; transform-origin: center; animation: steam-puff 2.4s ease-out infinite; }
-a.place .b-puff--2 { animation-delay: -0.8s; }
-a.place .b-puff--3 { animation-delay: -1.6s; }
-@keyframes steam-puff {
-  0% { transform: translate(14px, 14px) scale(0.5); opacity: 0; }
-  25% { opacity: 0.95; }
-  100% { transform: translate(-10px, -16px) scale(1.25); opacity: 0; }
-}
+.puff { position: absolute; border-radius: 50%; background: #fff; opacity: 0.95; pointer-events: none; }
+.puff { animation: puff 1.8s ease-in-out infinite alternate; }
+.puff--2 { animation-delay: -0.6s; }
+.puff--3 { animation-delay: -1.2s; }
+@keyframes puff { from { transform: translateY(8%) scale(0.88); } to { transform: translateY(-12%) scale(1.14); } }
 
 /* the name, one line and the button, on a notice board of the village under the building:
    a sheet of paper in a wooden frame with a nail in every corner, standing on two posts in the grass
@@ -136,7 +125,7 @@ a.place .b-puff--3 { animation-delay: -1.6s; }
   position: relative;
   align-self: center;
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  margin-top: 36px; margin-bottom: 18px; padding: 14px 22px 14px; max-width: calc(100% - 16px);   /* room for the path to the door (assets/js/road.js) */
+  margin-top: 36px; margin-bottom: 18px; padding: 14px 24px 16px; max-width: calc(100% - 16px);   /* room for the path to the door (assets/js/road.js) */
   border: var(--frame) solid transparent; border-radius: 14px;
   background:
     radial-gradient(circle, #5a3416 0 2.2px, transparent 2.9px) left top / var(--frame) var(--frame) no-repeat border-box,
@@ -177,27 +166,29 @@ a.place .place__btn::after {
 .place__title {   /* Fredoka: round and soft letters, as on the title of "Bubu în tren" */
   font-family: "Fredoka", "Baloo 2", "Atkinson Hyperlegible", sans-serif; font-weight: 600;
   letter-spacing: 0.3px;
-  font-size: 1.65rem; line-height: 1.1; color: var(--ink);
+  font-size: 1.75rem; line-height: 1.1; color: var(--ink);
 }
 .place__desc { margin-top: 4px; font-size: 1.05rem; color: var(--muted); max-width: 30ch; }
 .place__btn {
   margin-top: 12px; min-height: 48px; padding: 10px 26px;   /* big enough for every finger */
-  display: inline-flex; align-items: center;
+  display: inline-flex; align-items: center; gap: 10px;
   border-radius: 999px; background: var(--dark); color: #fff;
-  font-weight: 700; font-size: 1.15rem;
+  font-weight: 700; font-size: 1.25rem;
   box-shadow: 0 4px 0 rgba(43, 42, 58, 0.35);
   transition: transform 0.15s;
 }
 @media (hover: hover) { a.place:hover .place__btn { transform: scale(1.06); } }
 a.place:active .place__btn { transform: translateY(3px); box-shadow: 0 1px 0 rgba(43, 42, 58, 0.35); }
 
-/* a ribbon on the building ("Nou!") */
+.place__arrow { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* a ribbon nailed on the corner of the board ("Nou!") */
 .place__badge {
-  position: absolute; left: max(14px, calc(50% - 170px)); top: 6px; z-index: 2;
-  padding: 6px 16px; border-radius: 10px;
-  background: #ffcf3a; color: #5a3416; font-weight: 700; font-size: 1.2rem;
+  position: absolute; left: -34px; top: -30px; z-index: 2;
+  padding: 4px 14px; border-radius: 10px;
+  background: #ffcf3a; color: #5a3416; font-weight: 700; font-size: 1.1rem;
   box-shadow: 0 3px 0 #c99a12;
-  transform: rotate(-6deg);
+  transform: rotate(-9deg);
 }
 
 /* a place that is not open yet: the button says "În curând" and is not a button */
@@ -206,13 +197,21 @@ a.place:active .place__btn { transform: translateY(3px); box-shadow: 0 1px 0 rgb
   border: 3px dashed rgba(85, 83, 106, 0.45);
 }
 
+/* ---------- Tablets: narrower boards, so a longer name still fits on one line ---------- */
+@media (max-width: 1050px) {
+  .place__info { padding-left: 16px; padding-right: 16px; }
+  .place__title { font-size: 1.55rem; }
+  .place__badge { left: -16px; }
+}
+
 /* ---------- Phones ---------- */
 @media (max-width: 600px) {
-  .place__title { font-size: 1.5rem; }
-  .place__svg { max-width: 320px; }
+  .place__title { font-size: 1.6rem; }
+  .place__info { margin-top: 32px; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  .place__svg { max-width: 250px; }
-  .place__info { margin-top: 32px; padding: 8px 18px 12px; }   /* the path to the door stays visible */
-  .place__title { font-size: 1.35rem; }
+  .place__info { --frame: 8px; margin-top: 28px; padding: 6px 16px 9px; }   /* the path to the door stays visible */
+  .place__title { font-size: 1.3rem; }
+  .place__btn { margin-top: 7px; min-height: 44px; padding: 6px 22px; font-size: 1.15rem; }
+  .place__badge { left: -40px; top: -22px; font-size: 1rem; }
 }
